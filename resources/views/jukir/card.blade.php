@@ -198,14 +198,20 @@
                 <div class="info-value">: {{ $jukir->staf->name ?? '-' }}</div>
             </div>
 
-            <div class="barcode-container">
-                @php
-                    $generator = new Picqer\Barcode\BarcodeGeneratorSVG();
-                @endphp
-                <div class="barcode-svg">
-                    {!! $generator->getBarcode($jukir->kode_jukir ?? 'UNKNOWN', $generator::TYPE_CODE_128, 1, 30) !!}
+            <div class="barcode-container flex items-center justify-between px-2 pt-1">
+                <div class="text-left">
+                    @php
+                        $generator = new Picqer\Barcode\BarcodeGeneratorSVG();
+                    @endphp
+                    <div class="barcode-svg" style="width: 25mm; height: 7mm;">
+                        {!! $generator->getBarcode($jukir->kode_jukir ?? 'UNKNOWN', $generator::TYPE_CODE_128, 1, 25) !!}
+                    </div>
+                    <div class="barcode-text" style="font-size: 6px;">{{ $jukir->kode_jukir }}</div>
                 </div>
-                <div class="barcode-text">{{ $jukir->kode_jukir }}</div>
+
+                <div class="qr-container" style="width: 12mm; height: 12mm; flex-shrink: 0;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($jukir->kode_jukir ?? $jukir->nik) }}" alt="QR Code" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
             </div>
         </div>
     </div>

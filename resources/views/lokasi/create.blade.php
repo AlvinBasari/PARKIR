@@ -23,6 +23,13 @@
                 <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-50 pointer-events-none"></div>
 
                 <div class="relative z-10">
+                    <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+                        <div class="text-xl">ℹ️</div>
+                        <div class="text-xs text-amber-900 leading-relaxed">
+                            <strong>Peran Supervisi Admin:</strong> Sesuai alur kerja operasional, penambahan titik lokasi baru direkomendasikan diajukan oleh <strong>Staf Lapangan</strong> melalui aplikasi survei PWA (dengan koordinat GPS dan foto bukti lapangan) lalu diverifikasi oleh Admin. Form manual ini hanya digunakan oleh Super Admin untuk input data master khusus.
+                        </div>
+                    </div>
+
                     @if ($errors->any())
                         <div class="mb-8 rounded-2xl bg-red-50 border border-red-100 p-5 flex gap-4 items-start">
                             <div class="p-2 bg-white rounded-full shadow-sm text-red-500 shrink-0">

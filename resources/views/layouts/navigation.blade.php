@@ -19,6 +19,16 @@
                     </button>
                 </div>
 
+                <!-- Desktop Sidebar Toggle Button -->
+                <button @click="$dispatch('toggle-sidebar')" 
+                        type="button"
+                        class="hidden md:inline-flex items-center justify-center p-2 rounded-xl text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition duration-150 ease-in-out focus:outline-none" 
+                        title="Perkecil / Perluas Sidebar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                    </svg>
+                </button>
+
                 <!-- Page Title / Breadcrumb -->
                 <div class="hidden sm:flex items-center gap-2 text-sm font-medium text-gray-500">
                     <span class="text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md font-extrabold tracking-wide border border-blue-100">
@@ -36,8 +46,14 @@
                             Data Juru Parkir
                         @elseif(request()->routeIs('setoran.*'))
                             Catatan Setoran
+                        @elseif(request()->routeIs('map.kepler'))
+                            Pemetaan Awal (Draf Laporan)
                         @elseif(request()->routeIs('map.*'))
-                            Map Monitor
+                            Map Monitor (GIS)
+                        @elseif(request()->routeIs('spk.index'))
+                            SPK Prioritas Penertiban (TOPSIS)
+                        @elseif(request()->routeIs('spk.ahp*'))
+                            SPK Matriks Bobot Kriteria (AHP)
                         @elseif(request()->routeIs('profile.*'))
                             Pengaturan Profil
                         @else
@@ -147,6 +163,19 @@
                 </div>
             </x-responsive-nav-link>
 
+            <!-- Map Monitor Tepat di Bawah Dashboard -->
+            <x-responsive-nav-link :href="route('map.monitor')" :active="request()->routeIs('map.*')"
+                class="rounded-lg">
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 {{ request()->routeIs('map.*') ? 'text-blue-600' : 'text-gray-400' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                    {{ __('Map Monitor') }}
+                </div>
+            </x-responsive-nav-link>
+
             <x-responsive-nav-link :href="route('lokasi.index')" :active="request()->routeIs('lokasi.*')"
                 class="rounded-lg">
                 <div class="flex items-center gap-3">
@@ -182,18 +211,6 @@
                             d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
                     {{ __('Catatan Setoran') }}
-                </div>
-            </x-responsive-nav-link>
-
-            <x-responsive-nav-link :href="route('map.monitor')" :active="request()->routeIs('map.*')"
-                class="rounded-lg">
-                <div class="flex items-center gap-3">
-                    <svg class="w-5 h-5 {{ request()->routeIs('map.*') ? 'text-blue-600' : 'text-gray-400' }}"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                    </svg>
-                    {{ __('Map Monitor') }}
                 </div>
             </x-responsive-nav-link>
 
