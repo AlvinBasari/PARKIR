@@ -32,9 +32,13 @@ class DashboardController extends Controller
             'lokasi_gis_mapped'     => LokasiParkir::whereNotNull('latitude')->whereNotNull('longitude')->count(),
         ];
 
-        // Data Grafik: setoran 6 bulan terakhir
+        // Data Grafik: setoran 6 bulan terakhir (Kompatibel MySQL/MariaDB cPanel & SQLite lokal)
+        $bulanExpr = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', tanggal_setoran)"
+            : "DATE_FORMAT(tanggal_setoran, '%Y-%m')";
+
         $setoranBulanan = Setoran::select(
-                DB::raw("strftime('%Y-%m', tanggal_setoran) as bulan"),
+                DB::raw("{$bulanExpr} as bulan"),
                 DB::raw('SUM(jumlah) as total')
             )
             ->where('tanggal_setoran', '>=', now()->subMonths(5)->startOfMonth())
