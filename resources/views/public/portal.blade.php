@@ -536,12 +536,12 @@
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-cyan-500 bg-cyan-200/50 inline-block"></span> Buffer Fasum</span>
                         <span class="hidden sm:inline-block text-slate-300">|</span>
                         <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input type="checkbox" id="chkPublicKecamatan" checked class="rounded border-slate-300 text-blue-600 focus:ring-0 w-3.5 h-3.5">
-                            <span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> Kecamatan
+                            <input type="checkbox" id="chkPublicKecamatan" checked class="rounded border-slate-300 focus:ring-0 w-3.5 h-3.5" style="accent-color: #7C3AED;">
+                            <span class="w-3.5 inline-block" style="height: 2.5px; background: #7C3AED;"></span> Kecamatan
                         </label>
                         <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input type="checkbox" id="chkPublicKelurahan" checked class="rounded border-slate-300 text-amber-500 focus:ring-0 w-3.5 h-3.5">
-                            <span class="w-3.5 border-t-2 border-dashed border-amber-500 inline-block"></span> Kelurahan
+                            <input type="checkbox" id="chkPublicKelurahan" checked class="rounded border-slate-300 focus:ring-0 w-3.5 h-3.5" style="accent-color: #0D9488;">
+                            <span class="w-3.5 inline-block" style="border-top: 2px dashed #0D9488;"></span> Kelurahan
                         </label>
                     </div>
                 </div>
@@ -1073,15 +1073,15 @@
             const publicKecLayerGroup = L.layerGroup().addTo(publicMap);
             const publicKelLayerGroup = L.layerGroup().addTo(publicMap);
 
-            // 1. Batas 64 Kelurahan (Garis putus-putus halus)
+            // 1. Batas 64 Kelurahan (Hijau Tosca / Teal putus-putus agar kontras & tidak nyaru dengan jalan oranye OSM)
             fetch('/geojson/jakarta_timur_kelurahan.geojson')
                 .then(res => res.json())
                 .then(data => {
                     L.geoJSON(data, {
                         style: {
-                            color: '#D97706',
-                            weight: 1.1,
-                            opacity: 0.65,
+                            color: '#0D9488',
+                            weight: 1.4,
+                            opacity: 0.82,
                             dashArray: '3, 3'
                         },
                         onEachFeature: function(feature, layer) {
@@ -1093,16 +1093,16 @@
                 })
                 .catch(() => {});
 
-            // 2. Batas 10 Kecamatan (Garis tegas biru)
+            // 2. Batas 10 Kecamatan (Ungu Violet tegas agar beda jelas dari jalan & kelurahan)
             fetch('/geojson/jakarta_timur_kecamatan.geojson')
                 .then(res => res.json())
                 .then(data => {
                     L.geoJSON(data, {
                         style: {
-                            color: '#2563EB',
-                            weight: 2,
-                            opacity: 0.85,
-                            dashArray: '6, 4'
+                            color: '#7C3AED',
+                            weight: 2.4,
+                            opacity: 0.92,
+                            dashArray: '8, 4'
                         },
                         onEachFeature: function(feature, layer) {
                             if (feature.properties && feature.properties.name) {
@@ -1113,21 +1113,21 @@
                 })
                 .catch(() => {});
 
-            // 3. Garis Batas Luar Kota Jakarta Timur
+            // 3. Garis Batas Luar Kota Jakarta Timur (Navy Gelap Solid dengan Halo Putih)
             fetch('/geojson/jakarta_timur_mask.json')
                 .then(res => res.json())
                 .then(data => {
                     if (data.boundaryPoints) {
                         L.polyline(data.boundaryPoints, {
                             color: '#ffffff',
-                            weight: 5,
-                            opacity: 0.6,
+                            weight: 6,
+                            opacity: 0.75,
                             interactive: false
                         }).addTo(publicMap);
 
                         L.polyline(data.boundaryPoints, {
-                            color: '#1A449C',
-                            weight: 3,
+                            color: '#0F172A',
+                            weight: 3.2,
                             opacity: 0.95,
                             interactive: false
                         }).addTo(publicMap);

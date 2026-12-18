@@ -633,20 +633,20 @@
                     <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                                <input type="checkbox" id="chkBatasKecamatan" checked style="accent-color: #3B82F6;">
+                                <input type="checkbox" id="chkBatasKecamatan" checked style="accent-color: #7C3AED;">
                                 <span>Batas Kecamatan (10)</span>
                             </label>
-                            <span style="width: 14px; height: 2px; background: #3B82F6; border-radius: 2px;"></span>
+                            <span style="width: 14px; height: 2.5px; background: #7C3AED; border-radius: 2px;"></span>
                         </div>
                     </div>
 
                     <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                                <input type="checkbox" id="chkBatasKelurahan" checked style="accent-color: #F59E0B;">
+                                <input type="checkbox" id="chkBatasKelurahan" checked style="accent-color: #0D9488;">
                                 <span>Batas Kelurahan (64)</span>
                             </label>
-                            <span style="width: 14px; height: 0; border-top: 2px dashed #F59E0B;"></span>
+                            <span style="width: 14px; height: 0; border-top: 2px dashed #0D9488;"></span>
                         </div>
                     </div>
                 </div>
@@ -1089,7 +1089,7 @@
 
             // Tambahkan semua custom layer (dipanggil saat awal & setiap kali ganti Basemap)
             function addCustomLayers() {
-                // 1. Garis Batas Administrasi Jakarta Timur (Kota, Kecamatan, Kelurahan — tanpa masking penutup)
+                // 1. Garis Batas Administrasi Jakarta Timur (Kota, Kecamatan, Kelurahan — warna kontras tinggi)
                 if (kelurahanGeoJson && !map.getSource('jaktim-kelurahan')) {
                     map.addSource('jaktim-kelurahan', { type: 'geojson', data: kelurahanGeoJson });
                     map.addLayer({
@@ -1097,9 +1097,9 @@
                         type: 'line',
                         source: 'jaktim-kelurahan',
                         paint: {
-                            'line-color': '#F59E0B',
-                            'line-width': 1.2,
-                            'line-opacity': 0.72,
+                            'line-color': '#0D9488',
+                            'line-width': 1.4,
+                            'line-opacity': 0.85,
                             'line-dasharray': [2, 2]
                         }
                     });
@@ -1111,9 +1111,9 @@
                         type: 'line',
                         source: 'jaktim-kecamatan',
                         paint: {
-                            'line-color': '#2563EB',
-                            'line-width': 2.2,
-                            'line-opacity': 0.9,
+                            'line-color': '#7C3AED',
+                            'line-width': 2.4,
+                            'line-opacity': 0.92,
                             'line-dasharray': [5, 3]
                         }
                     });
@@ -1124,13 +1124,13 @@
                         id: 'jaktim-boundary-glow',
                         type: 'line',
                         source: 'jaktim-boundary',
-                        paint: { 'line-color': '#60A5FA', 'line-width': 5.5, 'line-opacity': 0.35 }
+                        paint: { 'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.7 }
                     });
                     map.addLayer({
                         id: 'jaktim-boundary-line',
                         type: 'line',
                         source: 'jaktim-boundary',
-                        paint: { 'line-color': '#1D4ED8', 'line-width': 2.8 }
+                        paint: { 'line-color': '#0F172A', 'line-width': 3.2 }
                     });
                 }
 
