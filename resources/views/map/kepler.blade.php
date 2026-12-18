@@ -143,11 +143,12 @@
         }
         .btn-draw:hover { transform: translateY(-1px); }
         .btn-triage {
-            background: rgba(245, 158, 11, 0.18);
-            color: #FDE68A;
-            border: 1px solid rgba(245, 158, 11, 0.4);
+            background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+            color: #ffffff;
+            border: 1px solid rgba(254, 243, 199, 0.45);
+            box-shadow: 0 4px 14px rgba(180, 83, 9, 0.35);
         }
-        .btn-triage:hover { background: rgba(245, 158, 11, 0.28); }
+        .btn-triage:hover { background: linear-gradient(135deg, #B45309 0%, #92400E 100%); transform: translateY(-1px); }
         .btn-toggle-panel {
             background: rgba(11, 19, 43, 0.88);
             color: #E2E8F0;
