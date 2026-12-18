@@ -540,8 +540,8 @@
                             <span class="w-3.5 inline-block" style="height: 2.5px; background: #7C3AED;"></span> Kecamatan
                         </label>
                         <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                            <input type="checkbox" id="chkPublicKelurahan" checked class="rounded border-slate-300 focus:ring-0 w-3.5 h-3.5" style="accent-color: #0D9488;">
-                            <span class="w-3.5 inline-block" style="border-top: 2px dashed #0D9488;"></span> Kelurahan
+                            <input type="checkbox" id="chkPublicKelurahan" checked class="rounded border-slate-300 focus:ring-0 w-3.5 h-3.5" style="accent-color: #DC2626;">
+                            <span class="w-3.5 inline-block" style="border-top: 2px dashed #DC2626;"></span> Kelurahan
                         </label>
                     </div>
                 </div>
@@ -1073,15 +1073,15 @@
             const publicKecLayerGroup = L.layerGroup().addTo(publicMap);
             const publicKelLayerGroup = L.layerGroup().addTo(publicMap);
 
-            // 1. Batas 64 Kelurahan (Hijau Tosca / Teal putus-putus agar kontras & tidak nyaru dengan jalan oranye OSM)
+            // 1. Batas 64 Kelurahan (Merah tegas putus-putus agar sangat kontras)
             fetch('/geojson/jakarta_timur_kelurahan.geojson')
                 .then(res => res.json())
                 .then(data => {
                     L.geoJSON(data, {
                         style: {
-                            color: '#0D9488',
-                            weight: 1.4,
-                            opacity: 0.82,
+                            color: '#DC2626',
+                            weight: 1.5,
+                            opacity: 0.85,
                             dashArray: '3, 3'
                         },
                         onEachFeature: function(feature, layer) {

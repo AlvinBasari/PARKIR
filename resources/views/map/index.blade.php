@@ -473,15 +473,15 @@
             // Layer Garis Batas Administrasi Jakarta Timur (Kota, 10 Kecamatan, 64 Kelurahan — tanpa masking penutup)
             var maskLayerGroup = L.layerGroup().addTo(map);
 
-            // 1. Batas 64 Kelurahan (Hijau Tosca / Teal putus-putus agar kontras & tidak nyaru dengan jalan oranye OSM)
+            // 1. Batas 64 Kelurahan (Merah tegas putus-putus agar sangat kontras)
             fetch('/geojson/jakarta_timur_kelurahan.geojson')
                 .then(response => response.json())
                 .then(data => {
                     L.geoJSON(data, {
                         style: {
-                            color: '#0D9488',
-                            weight: 1.4,
-                            opacity: 0.82,
+                            color: '#DC2626',
+                            weight: 1.5,
+                            opacity: 0.85,
                             dashArray: '3, 3'
                         },
                         onEachFeature: function(feature, layer) {

@@ -643,10 +643,10 @@
                     <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                                <input type="checkbox" id="chkBatasKelurahan" checked style="accent-color: #0D9488;">
+                                <input type="checkbox" id="chkBatasKelurahan" checked style="accent-color: #DC2626;">
                                 <span>Batas Kelurahan (64)</span>
                             </label>
-                            <span style="width: 14px; height: 0; border-top: 2px dashed #0D9488;"></span>
+                            <span style="width: 14px; height: 0; border-top: 2px dashed #DC2626;"></span>
                         </div>
                     </div>
                 </div>
@@ -1097,9 +1097,9 @@
                         type: 'line',
                         source: 'jaktim-kelurahan',
                         paint: {
-                            'line-color': '#0D9488',
-                            'line-width': 1.4,
-                            'line-opacity': 0.85,
+                            'line-color': '#DC2626',
+                            'line-width': 1.5,
+                            'line-opacity': 0.88,
                             'line-dasharray': [2, 2]
                         }
                     });
