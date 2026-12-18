@@ -534,6 +534,15 @@
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Minimarket / Ruko</span>
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Gedung Parkir</span>
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-cyan-500 bg-cyan-200/50 inline-block"></span> Buffer Fasum</span>
+                        <span class="hidden sm:inline-block text-slate-300">|</span>
+                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="chkPublicKecamatan" checked class="rounded border-slate-300 text-blue-600 focus:ring-0 w-3.5 h-3.5">
+                            <span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> Kecamatan
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="chkPublicKelurahan" checked class="rounded border-slate-300 text-amber-500 focus:ring-0 w-3.5 h-3.5">
+                            <span class="w-3.5 border-t-2 border-dashed border-amber-500 inline-block"></span> Kelurahan
+                        </label>
                     </div>
                 </div>
             </div>
@@ -1026,13 +1035,8 @@
         };
 
         document.addEventListener('DOMContentLoaded', function() {
-            // Init Main Public Map (Terkunci khusus wilayah Jakarta Timur)
-            const jaktimBounds = L.latLngBounds([-6.395, 106.805], [-6.130, 107.005]);
-            publicMap = L.map('public-parking-map', {
-                minZoom: 11,
-                maxBounds: jaktimBounds,
-                maxBoundsViscosity: 0.9
-            }).setView([-6.2450, 106.8950], 12);
+            // Init Main Public Map (Fokus Jakarta Timur tanpa masking penutup)
+            publicMap = L.map('public-parking-map').setView([-6.2450, 106.8950], 12);
             const publicOsmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap'
@@ -1065,38 +1069,87 @@
                 }
             });
 
-            // Muat Garis Batas Wilayah Resmi Jakarta Timur & Spotlight Mask (Sama seperti Peta Admin)
+            // Muat Garis Batas Administrasi Jakarta Timur (Kota, 10 Kecamatan, 64 Kelurahan — tanpa masking penutup)
+            const publicKecLayerGroup = L.layerGroup().addTo(publicMap);
+            const publicKelLayerGroup = L.layerGroup().addTo(publicMap);
+
+            // 1. Batas 64 Kelurahan (Garis putus-putus halus)
+            fetch('/geojson/jakarta_timur_kelurahan.geojson')
+                .then(res => res.json())
+                .then(data => {
+                    L.geoJSON(data, {
+                        style: {
+                            color: '#D97706',
+                            weight: 1.1,
+                            opacity: 0.65,
+                            dashArray: '3, 3'
+                        },
+                        onEachFeature: function(feature, layer) {
+                            if (feature.properties && feature.properties.name) {
+                                layer.bindTooltip('Kel. ' + feature.properties.name, { sticky: true });
+                            }
+                        }
+                    }).addTo(publicKelLayerGroup);
+                })
+                .catch(() => {});
+
+            // 2. Batas 10 Kecamatan (Garis tegas biru)
+            fetch('/geojson/jakarta_timur_kecamatan.geojson')
+                .then(res => res.json())
+                .then(data => {
+                    L.geoJSON(data, {
+                        style: {
+                            color: '#2563EB',
+                            weight: 2,
+                            opacity: 0.85,
+                            dashArray: '6, 4'
+                        },
+                        onEachFeature: function(feature, layer) {
+                            if (feature.properties && feature.properties.name) {
+                                layer.bindTooltip('Kec. ' + feature.properties.name, { sticky: true });
+                            }
+                        }
+                    }).addTo(publicKecLayerGroup);
+                })
+                .catch(() => {});
+
+            // 3. Garis Batas Luar Kota Jakarta Timur
             fetch('/geojson/jakarta_timur_mask.json')
                 .then(res => res.json())
                 .then(data => {
-                    if (data.outerWorld && data.boundaryPoints) {
-                        // Masking pangkas di luar Jakarta Timur agar hanya wilayah Jaktim yang tampil
-                        L.polygon([data.outerWorld, data.boundaryPoints], {
-                            fillColor: '#E8F0FC',
-                            fillOpacity: 0.92,
-                            stroke: false,
-                            interactive: false
-                        }).addTo(publicMap);
-
-                        // Halo putih tipis agar garis batas tetap jelas saat mode Satelit HD
+                    if (data.boundaryPoints) {
                         L.polyline(data.boundaryPoints, {
                             color: '#ffffff',
                             weight: 5,
-                            opacity: 0.65,
+                            opacity: 0.6,
                             interactive: false
                         }).addTo(publicMap);
 
-                        // Garis batas wilayah resmi Jakarta Timur
                         L.polyline(data.boundaryPoints, {
-                            color: '#2563EB',
-                            weight: 2.8,
+                            color: '#1A449C',
+                            weight: 3,
                             opacity: 0.95,
-                            dashArray: '8, 4',
                             interactive: false
                         }).addTo(publicMap);
                     }
                 })
                 .catch(() => {});
+
+            // Toggle Checkbox Batas Kecamatan & Kelurahan
+            const chkPublicKec = document.getElementById('chkPublicKecamatan');
+            const chkPublicKel = document.getElementById('chkPublicKelurahan');
+            if (chkPublicKec) {
+                chkPublicKec.addEventListener('change', function(e) {
+                    if (e.target.checked) publicMap.addLayer(publicKecLayerGroup);
+                    else publicMap.removeLayer(publicKecLayerGroup);
+                });
+            }
+            if (chkPublicKel) {
+                chkPublicKel.addEventListener('change', function(e) {
+                    if (e.target.checked) publicMap.addLayer(publicKelLayerGroup);
+                    else publicMap.removeLayer(publicKelLayerGroup);
+                });
+            }
 
             // Render Buffer Fasum
             ALL_FASUMS.forEach(f => {

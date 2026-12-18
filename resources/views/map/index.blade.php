@@ -470,36 +470,73 @@
 
             L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-            // Layer Masking Pemotong Wilayah Luar Jakarta Timur
+            // Layer Garis Batas Administrasi Jakarta Timur (Kota, 10 Kecamatan, 64 Kelurahan — tanpa masking penutup)
             var maskLayerGroup = L.layerGroup().addTo(map);
 
-            // Muat GeoJSON Batas Resmi Jakarta Timur & Bangun Mask Cut-Out
+            // 1. Batas 64 Kelurahan (Garis putus-putus halus)
+            fetch('/geojson/jakarta_timur_kelurahan.geojson')
+                .then(response => response.json())
+                .then(data => {
+                    L.geoJSON(data, {
+                        style: {
+                            color: '#D97706',
+                            weight: 1.1,
+                            opacity: 0.65,
+                            dashArray: '3, 3'
+                        },
+                        onEachFeature: function(feature, layer) {
+                            if (feature.properties && feature.properties.name) {
+                                layer.bindTooltip('Kel. ' + feature.properties.name, { sticky: true });
+                            }
+                        }
+                    }).addTo(maskLayerGroup);
+                })
+                .catch(err => console.warn('Kelurahan GeoJSON failed to load:', err));
+
+            // 2. Batas 10 Kecamatan (Garis tegas biru)
+            fetch('/geojson/jakarta_timur_kecamatan.geojson')
+                .then(response => response.json())
+                .then(data => {
+                    L.geoJSON(data, {
+                        style: {
+                            color: '#2563EB',
+                            weight: 2,
+                            opacity: 0.85,
+                            dashArray: '6, 4'
+                        },
+                        onEachFeature: function(feature, layer) {
+                            if (feature.properties && feature.properties.name) {
+                                layer.bindTooltip('Kec. ' + feature.properties.name, { sticky: true });
+                            }
+                        }
+                    }).addTo(maskLayerGroup);
+                })
+                .catch(err => console.warn('Kecamatan GeoJSON failed to load:', err));
+
+            // 3. Garis Batas Luar Kota Jakarta Timur
             fetch('/geojson/jakarta_timur_mask.json')
                 .then(response => response.json())
                 .then(data => {
-                    var outerWorld = data.outerWorld;
                     var boundaryPoints = data.boundaryPoints;
+                    if (boundaryPoints) {
+                        L.polyline(boundaryPoints, {
+                            color: '#ffffff',
+                            weight: 5,
+                            opacity: 0.6,
+                            interactive: false
+                        }).addTo(maskLayerGroup);
 
-                    // 1. Poligon Masking (Hole): Menutup seluruh dunia KECUALI Jakarta Timur
-                    var maskPolygon = L.polygon([outerWorld, boundaryPoints], {
-                        fillColor: '#070D1E',
-                        fillOpacity: 0.65,
-                        stroke: false,
-                        interactive: false // Klik menembus ke basemap
-                    }).addTo(maskLayerGroup);
+                        L.polyline(boundaryPoints, {
+                            color: '#1D4ED8',
+                            weight: 3,
+                            opacity: 0.95,
+                            lineCap: 'round',
+                            lineJoin: 'round',
+                            interactive: false
+                        }).addTo(maskLayerGroup);
+                    }
 
-                    // 2. Garis Batas Wilayah Jakarta Timur (Border Line Presisi & Elegan)
-                    var boundaryLine = L.polyline(boundaryPoints, {
-                        color: '#2563EB',
-                        weight: 2.5,
-                        opacity: 0.95,
-                        dashArray: '6, 5',
-                        lineCap: 'round',
-                        lineJoin: 'round',
-                        interactive: false
-                    }).addTo(maskLayerGroup);
-
-                    // Pasang interaksi toggle Mask
+                    // Pasang interaksi toggle Batas Wilayah
                     var toggleMaskCheckbox = document.getElementById('toggleMask');
                     if (toggleMaskCheckbox) {
                         toggleMaskCheckbox.addEventListener('change', function(e) {
@@ -511,7 +548,7 @@
                         });
                     }
                 })
-                .catch(err => console.warn('GeoJSON Mask failed to load:', err));
+                .catch(err => console.warn('GeoJSON Boundary failed to load:', err));
 
             // 1. Basemap Layers (100% BEBAS WATERMARK & TANPA API KEY)
             // Default: OpenStreetMap (Resmi, Cepat, Bebas Watermark)

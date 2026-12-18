@@ -629,6 +629,26 @@
                             <span style="width: 8px; height: 8px; border-radius: 50%; background: #06B6D4;"></span>
                         </div>
                     </div>
+
+                    <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                                <input type="checkbox" id="chkBatasKecamatan" checked style="accent-color: #3B82F6;">
+                                <span>Batas Kecamatan (10)</span>
+                            </label>
+                            <span style="width: 14px; height: 2px; background: #3B82F6; border-radius: 2px;"></span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                                <input type="checkbox" id="chkBatasKelurahan" checked style="accent-color: #F59E0B;">
+                                <span>Batas Kelurahan (64)</span>
+                            </label>
+                            <span style="width: 14px; height: 0; border-top: 2px dashed #F59E0B;"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -983,22 +1003,15 @@
 
             let is3DMode = true;
             let boundaryGeoJson = null;
-            let maskGeoJson = null;
+            let kecamatanGeoJson = null;
+            let kelurahanGeoJson = null;
 
-            // Batas kotak kamera agar tidak bisa digeser keluar Jakarta Timur
-            const JAKTIM_MAX_BOUNDS = [
-                [106.805, -6.395], // Southwest [lng, lat]
-                [107.005, -6.130]  // Northeast [lng, lat]
-            ];
-
-            // Inisialisasi MapLibre GL 3D (Terkunci di Wilayah Jakarta Timur)
+            // Inisialisasi MapLibre GL 3D (Fokus Jakarta Timur tanpa masking penutup)
             const map = new maplibregl.Map({
                 container: 'map-3d-canvas',
                 style: STYLES.liberty,
                 center: [106.8950, -6.2450],
                 zoom: 12.2,
-                minZoom: 11.2,
-                maxBounds: JAKTIM_MAX_BOUNDS,
                 pitch: 48,
                 bearing: -12,
                 antialias: true
@@ -1076,14 +1089,33 @@
 
             // Tambahkan semua custom layer (dipanggil saat awal & setiap kali ganti Basemap)
             function addCustomLayers() {
-                // 1. Masking Cut-Out (Pangkas luar Jakarta Timur) + Garis Batas Wilayah
-                if (maskGeoJson && !map.getSource('jaktim-mask')) {
-                    map.addSource('jaktim-mask', { type: 'geojson', data: maskGeoJson });
+                // 1. Garis Batas Administrasi Jakarta Timur (Kota, Kecamatan, Kelurahan — tanpa masking penutup)
+                if (kelurahanGeoJson && !map.getSource('jaktim-kelurahan')) {
+                    map.addSource('jaktim-kelurahan', { type: 'geojson', data: kelurahanGeoJson });
                     map.addLayer({
-                        id: 'jaktim-mask-fill',
-                        type: 'fill',
-                        source: 'jaktim-mask',
-                        paint: { 'fill-color': '#0B132B', 'fill-opacity': 0.94 }
+                        id: 'jaktim-kelurahan-line',
+                        type: 'line',
+                        source: 'jaktim-kelurahan',
+                        paint: {
+                            'line-color': '#F59E0B',
+                            'line-width': 1.2,
+                            'line-opacity': 0.72,
+                            'line-dasharray': [2, 2]
+                        }
+                    });
+                }
+                if (kecamatanGeoJson && !map.getSource('jaktim-kecamatan')) {
+                    map.addSource('jaktim-kecamatan', { type: 'geojson', data: kecamatanGeoJson });
+                    map.addLayer({
+                        id: 'jaktim-kecamatan-line',
+                        type: 'line',
+                        source: 'jaktim-kecamatan',
+                        paint: {
+                            'line-color': '#2563EB',
+                            'line-width': 2.2,
+                            'line-opacity': 0.9,
+                            'line-dasharray': [5, 3]
+                        }
                     });
                 }
                 if (boundaryGeoJson && !map.getSource('jaktim-boundary')) {
@@ -1092,13 +1124,13 @@
                         id: 'jaktim-boundary-glow',
                         type: 'line',
                         source: 'jaktim-boundary',
-                        paint: { 'line-color': '#60A5FA', 'line-width': 5, 'line-opacity': 0.35 }
+                        paint: { 'line-color': '#60A5FA', 'line-width': 5.5, 'line-opacity': 0.35 }
                     });
                     map.addLayer({
                         id: 'jaktim-boundary-line',
                         type: 'line',
                         source: 'jaktim-boundary',
-                        paint: { 'line-color': '#2563EB', 'line-width': 2.5 }
+                        paint: { 'line-color': '#1D4ED8', 'line-width': 2.8 }
                     });
                 }
 
@@ -1170,29 +1202,37 @@
                 syncLayerVisibilities();
             }
 
-            // Muat GeoJSON Batas Wilayah Jakarta Timur + Cut-Out Mask
+            // Muat GeoJSON Batas Kota, 10 Kecamatan, dan 64 Kelurahan Jakarta Timur
             fetch('/geojson/jakarta_timur_mask.json')
                 .then(r => r.json())
                 .then(data => {
-                    if (data.outerWorld && data.boundaryPoints) {
-                        const outerRing = data.outerWorld.map(pt => [pt[1], pt[0]]);
-                        if (outerRing[0][0] !== outerRing[outerRing.length - 1][0] || outerRing[0][1] !== outerRing[outerRing.length - 1][1]) {
-                            outerRing.push(outerRing[0]);
+                    if (data.boundaryPoints) {
+                        const ring = data.boundaryPoints.map(pt => [pt[1], pt[0]]);
+                        if (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1]) {
+                            ring.push(ring[0]);
                         }
-                        const holeRing = data.boundaryPoints.map(pt => [pt[1], pt[0]]);
-                        if (holeRing[0][0] !== holeRing[holeRing.length - 1][0] || holeRing[0][1] !== holeRing[holeRing.length - 1][1]) {
-                            holeRing.push(holeRing[0]);
-                        }
-                        maskGeoJson = {
-                            type: 'Feature',
-                            geometry: { type: 'Polygon', coordinates: [outerRing, holeRing] }
-                        };
                         boundaryGeoJson = {
                             type: 'Feature',
-                            geometry: { type: 'LineString', coordinates: holeRing }
+                            geometry: { type: 'LineString', coordinates: ring }
                         };
                         if (map.isStyleLoaded()) addCustomLayers();
                     }
+                })
+                .catch(() => {});
+
+            fetch('/geojson/jakarta_timur_kecamatan.geojson')
+                .then(r => r.json())
+                .then(data => {
+                    kecamatanGeoJson = data;
+                    if (map.isStyleLoaded()) addCustomLayers();
+                })
+                .catch(() => {});
+
+            fetch('/geojson/jakarta_timur_kelurahan.geojson')
+                .then(r => r.json())
+                .then(data => {
+                    kelurahanGeoJson = data;
+                    if (map.isStyleLoaded()) addCustomLayers();
                 })
                 .catch(() => {});
 
@@ -1287,6 +1327,8 @@
                 const showDrafts    = document.getElementById('chkDraftPoints').checked;
                 const showCorridors = document.getElementById('chkDraftCorridors').checked;
                 const showBuffers   = document.getElementById('chkBufferZones').checked;
+                const showKec       = document.getElementById('chkBatasKecamatan').checked;
+                const showKel       = document.getElementById('chkBatasKelurahan').checked;
 
                 officialMarkers.forEach(o => o.el.style.display = showOfficial ? 'block' : 'none');
                 draftMarkers.forEach(d => d.el.style.display = showDrafts ? 'flex' : 'none');
@@ -1299,9 +1341,15 @@
                     map.setLayoutProperty('fasum-buffers-fill', 'visibility', showBuffers ? 'visible' : 'none');
                     map.setLayoutProperty('fasum-buffers-outline', 'visibility', showBuffers ? 'visible' : 'none');
                 }
+                if (map.getLayer('jaktim-kecamatan-line')) {
+                    map.setLayoutProperty('jaktim-kecamatan-line', 'visibility', showKec ? 'visible' : 'none');
+                }
+                if (map.getLayer('jaktim-kelurahan-line')) {
+                    map.setLayoutProperty('jaktim-kelurahan-line', 'visibility', showKel ? 'visible' : 'none');
+                }
             }
 
-            ['chkOfficialPoints', 'chkDraftPoints', 'chkDraftCorridors', 'chkBufferZones'].forEach(id => {
+            ['chkOfficialPoints', 'chkDraftPoints', 'chkDraftCorridors', 'chkBufferZones', 'chkBatasKecamatan', 'chkBatasKelurahan'].forEach(id => {
                 document.getElementById(id).addEventListener('change', syncLayerVisibilities);
             });
 
