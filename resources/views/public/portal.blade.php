@@ -1026,8 +1026,13 @@
         };
 
         document.addEventListener('DOMContentLoaded', function() {
-            // Init Main Public Map
-            publicMap = L.map('public-parking-map').setView([-6.2250, 106.8850], 12);
+            // Init Main Public Map (Terkunci khusus wilayah Jakarta Timur)
+            const jaktimBounds = L.latLngBounds([-6.395, 106.805], [-6.130, 107.005]);
+            publicMap = L.map('public-parking-map', {
+                minZoom: 11,
+                maxBounds: jaktimBounds,
+                maxBoundsViscosity: 0.9
+            }).setView([-6.2450, 106.8950], 12);
             const publicOsmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap'
@@ -1065,10 +1070,10 @@
                 .then(res => res.json())
                 .then(data => {
                     if (data.outerWorld && data.boundaryPoints) {
-                        // Masking halus di luar Jakarta Timur agar fokus wilayah jelas
+                        // Masking pangkas di luar Jakarta Timur agar hanya wilayah Jaktim yang tampil
                         L.polygon([data.outerWorld, data.boundaryPoints], {
-                            fillColor: '#0A1A44',
-                            fillOpacity: 0.32,
+                            fillColor: '#E8F0FC',
+                            fillOpacity: 0.92,
                             stroke: false,
                             interactive: false
                         }).addTo(publicMap);

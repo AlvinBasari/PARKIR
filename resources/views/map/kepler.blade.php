@@ -983,15 +983,24 @@
 
             let is3DMode = true;
             let boundaryGeoJson = null;
+            let maskGeoJson = null;
 
-            // Inisialisasi MapLibre GL 3D
+            // Batas kotak kamera agar tidak bisa digeser keluar Jakarta Timur
+            const JAKTIM_MAX_BOUNDS = [
+                [106.805, -6.395], // Southwest [lng, lat]
+                [107.005, -6.130]  // Northeast [lng, lat]
+            ];
+
+            // Inisialisasi MapLibre GL 3D (Terkunci di Wilayah Jakarta Timur)
             const map = new maplibregl.Map({
                 container: 'map-3d-canvas',
                 style: STYLES.liberty,
-                center: [106.8850, -6.2250],
-                zoom: 14.2,
-                pitch: 52,
-                bearing: -15,
+                center: [106.8950, -6.2450],
+                zoom: 12.2,
+                minZoom: 11.2,
+                maxBounds: JAKTIM_MAX_BOUNDS,
+                pitch: 48,
+                bearing: -12,
                 antialias: true
             });
 
@@ -1067,17 +1076,30 @@
 
             // Tambahkan semua custom layer (dipanggil saat awal & setiap kali ganti Basemap)
             function addCustomLayers() {
-                // 1. Batas Wilayah Jakarta Timur
-                if (boundaryGeoJson) {
-                    if (!map.getSource('jaktim-boundary')) {
-                        map.addSource('jaktim-boundary', { type: 'geojson', data: boundaryGeoJson });
-                        map.addLayer({
-                            id: 'jaktim-boundary-line',
-                            type: 'line',
-                            source: 'jaktim-boundary',
-                            paint: { 'line-color': '#2563EB', 'line-width': 2.5, 'line-dasharray': [4, 2] }
-                        });
-                    }
+                // 1. Masking Cut-Out (Pangkas luar Jakarta Timur) + Garis Batas Wilayah
+                if (maskGeoJson && !map.getSource('jaktim-mask')) {
+                    map.addSource('jaktim-mask', { type: 'geojson', data: maskGeoJson });
+                    map.addLayer({
+                        id: 'jaktim-mask-fill',
+                        type: 'fill',
+                        source: 'jaktim-mask',
+                        paint: { 'fill-color': '#0B132B', 'fill-opacity': 0.94 }
+                    });
+                }
+                if (boundaryGeoJson && !map.getSource('jaktim-boundary')) {
+                    map.addSource('jaktim-boundary', { type: 'geojson', data: boundaryGeoJson });
+                    map.addLayer({
+                        id: 'jaktim-boundary-glow',
+                        type: 'line',
+                        source: 'jaktim-boundary',
+                        paint: { 'line-color': '#60A5FA', 'line-width': 5, 'line-opacity': 0.35 }
+                    });
+                    map.addLayer({
+                        id: 'jaktim-boundary-line',
+                        type: 'line',
+                        source: 'jaktim-boundary',
+                        paint: { 'line-color': '#2563EB', 'line-width': 2.5 }
+                    });
                 }
 
                 // 2. Zona Buffer Fasum (50m)
@@ -1148,15 +1170,26 @@
                 syncLayerVisibilities();
             }
 
-            // Muat GeoJSON Batas Wilayah Jakarta Timur
+            // Muat GeoJSON Batas Wilayah Jakarta Timur + Cut-Out Mask
             fetch('/geojson/jakarta_timur_mask.json')
                 .then(r => r.json())
                 .then(data => {
-                    if (data.boundaryPoints) {
-                        const lineCoords = data.boundaryPoints.map(pt => [pt[1], pt[0]]);
+                    if (data.outerWorld && data.boundaryPoints) {
+                        const outerRing = data.outerWorld.map(pt => [pt[1], pt[0]]);
+                        if (outerRing[0][0] !== outerRing[outerRing.length - 1][0] || outerRing[0][1] !== outerRing[outerRing.length - 1][1]) {
+                            outerRing.push(outerRing[0]);
+                        }
+                        const holeRing = data.boundaryPoints.map(pt => [pt[1], pt[0]]);
+                        if (holeRing[0][0] !== holeRing[holeRing.length - 1][0] || holeRing[0][1] !== holeRing[holeRing.length - 1][1]) {
+                            holeRing.push(holeRing[0]);
+                        }
+                        maskGeoJson = {
+                            type: 'Feature',
+                            geometry: { type: 'Polygon', coordinates: [outerRing, holeRing] }
+                        };
                         boundaryGeoJson = {
                             type: 'Feature',
-                            geometry: { type: 'LineString', coordinates: lineCoords }
+                            geometry: { type: 'LineString', coordinates: holeRing }
                         };
                         if (map.isStyleLoaded()) addCustomLayers();
                     }
