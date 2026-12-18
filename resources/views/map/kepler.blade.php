@@ -1087,11 +1087,13 @@
                 return { type: 'FeatureCollection', features };
             }
 
+            const EMPTY_FC = { type: 'FeatureCollection', features: [] };
+
             // Tambahkan semua custom layer (dipanggil saat awal & setiap kali ganti Basemap)
             function addCustomLayers() {
                 // 1. Garis Batas Administrasi Jakarta Timur (Kota, Kecamatan, Kelurahan — warna kontras tinggi)
-                if (kelurahanGeoJson && !map.getSource('jaktim-kelurahan')) {
-                    map.addSource('jaktim-kelurahan', { type: 'geojson', data: kelurahanGeoJson });
+                if (!map.getSource('jaktim-kelurahan')) {
+                    map.addSource('jaktim-kelurahan', { type: 'geojson', data: kelurahanGeoJson || EMPTY_FC });
                     map.addLayer({
                         id: 'jaktim-kelurahan-line',
                         type: 'line',
@@ -1103,9 +1105,12 @@
                             'line-dasharray': [2, 2]
                         }
                     });
+                } else if (kelurahanGeoJson) {
+                    map.getSource('jaktim-kelurahan').setData(kelurahanGeoJson);
                 }
-                if (kecamatanGeoJson && !map.getSource('jaktim-kecamatan')) {
-                    map.addSource('jaktim-kecamatan', { type: 'geojson', data: kecamatanGeoJson });
+
+                if (!map.getSource('jaktim-kecamatan')) {
+                    map.addSource('jaktim-kecamatan', { type: 'geojson', data: kecamatanGeoJson || EMPTY_FC });
                     map.addLayer({
                         id: 'jaktim-kecamatan-line',
                         type: 'line',
@@ -1117,9 +1122,12 @@
                             'line-dasharray': [5, 3]
                         }
                     });
+                } else if (kecamatanGeoJson) {
+                    map.getSource('jaktim-kecamatan').setData(kecamatanGeoJson);
                 }
-                if (boundaryGeoJson && !map.getSource('jaktim-boundary')) {
-                    map.addSource('jaktim-boundary', { type: 'geojson', data: boundaryGeoJson });
+
+                if (!map.getSource('jaktim-boundary')) {
+                    map.addSource('jaktim-boundary', { type: 'geojson', data: boundaryGeoJson || EMPTY_FC });
                     map.addLayer({
                         id: 'jaktim-boundary-glow',
                         type: 'line',
@@ -1132,6 +1140,8 @@
                         source: 'jaktim-boundary',
                         paint: { 'line-color': '#0F172A', 'line-width': 3.2 }
                     });
+                } else if (boundaryGeoJson) {
+                    map.getSource('jaktim-boundary').setData(boundaryGeoJson);
                 }
 
                 // 2. Zona Buffer Fasum (50m)
@@ -1215,7 +1225,8 @@
                             type: 'Feature',
                             geometry: { type: 'LineString', coordinates: ring }
                         };
-                        if (map.isStyleLoaded()) addCustomLayers();
+                        const src = map.getSource('jaktim-boundary');
+                        if (src) src.setData(boundaryGeoJson);
                     }
                 })
                 .catch(() => {});
@@ -1224,7 +1235,8 @@
                 .then(r => r.json())
                 .then(data => {
                     kecamatanGeoJson = data;
-                    if (map.isStyleLoaded()) addCustomLayers();
+                    const src = map.getSource('jaktim-kecamatan');
+                    if (src) src.setData(kecamatanGeoJson);
                 })
                 .catch(() => {});
 
@@ -1232,11 +1244,13 @@
                 .then(r => r.json())
                 .then(data => {
                     kelurahanGeoJson = data;
-                    if (map.isStyleLoaded()) addCustomLayers();
+                    const src = map.getSource('jaktim-kelurahan');
+                    if (src) src.setData(kelurahanGeoJson);
                 })
                 .catch(() => {});
 
             map.on('style.load', addCustomLayers);
+            map.on('load', addCustomLayers);
 
             // RENDER MARKERS (HTML Markers tetap utuh meski ganti style!)
             const officialMarkers = [];
