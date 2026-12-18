@@ -56,13 +56,14 @@ Route::middleware('auth')->group(function () {
     Route::resource('jukir', JukirController::class);
     Route::resource('setoran', SetoranController::class);
     Route::get('/map-monitor', [MapMonitorController::class, 'index'])->name('map.monitor');
-    Route::get('/map-kepler', [MapMonitorController::class, 'kepler'])->name('map.kepler');
-    Route::post('/map-kepler/import', [MapMonitorController::class, 'importLaporan'])->name('map.kepler.import');
-    Route::post('/map-kepler/import-batch', [MapMonitorController::class, 'importBatch'])->name('map.kepler.import-batch');
-    Route::post('/map-kepler/save-custom-corridor', [MapMonitorController::class, 'saveCustomCorridor'])->name('map.kepler.save-custom-corridor');
-    Route::post('/map-kepler/{id}/delete-corridor', [MapMonitorController::class, 'deleteCorridor'])->name('map.kepler.delete-corridor');
-    Route::post('/map-kepler/{id}/delete-draft', [MapMonitorController::class, 'deleteDraft'])->name('map.kepler.delete-draft');
-    Route::post('/map-kepler/{id}/assign', [MapMonitorController::class, 'assignDraft'])->name('map.kepler.assign');
+    Route::get('/pemetaan-awal', [MapMonitorController::class, 'kepler'])->name('map.kepler');
+    Route::redirect('/map-kepler', '/pemetaan-awal', 301);
+    Route::post('/pemetaan-awal/import', [MapMonitorController::class, 'importLaporan'])->name('map.kepler.import');
+    Route::post('/pemetaan-awal/import-batch', [MapMonitorController::class, 'importBatch'])->name('map.kepler.import-batch');
+    Route::post('/pemetaan-awal/save-custom-corridor', [MapMonitorController::class, 'saveCustomCorridor'])->name('map.kepler.save-custom-corridor');
+    Route::post('/pemetaan-awal/{id}/delete-corridor', [MapMonitorController::class, 'deleteCorridor'])->name('map.kepler.delete-corridor');
+    Route::post('/pemetaan-awal/{id}/delete-draft', [MapMonitorController::class, 'deleteDraft'])->name('map.kepler.delete-draft');
+    Route::post('/pemetaan-awal/{id}/assign', [MapMonitorController::class, 'assignDraft'])->name('map.kepler.assign');
     
     // Modul SPK (AHP & TOPSIS)
     Route::get('/spk', [\App\Http\Controllers\SpkController::class, 'index'])->name('spk.index');

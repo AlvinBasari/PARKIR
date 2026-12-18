@@ -3,20 +3,19 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pemetaan Awal & Disposisi Laporan Parkir - Dishub Jakarta Timur</title>
+    <title>Pemetaan Awal 3D & Disposisi Laporan Parkir - Dishub Jakarta Timur</title>
 
     <!-- PWA & Favicon -->
     <meta name="theme-color" content="#0B132B">
-    <link rel="apple-touch-icon" href="/images/dishub-logo.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/icons/icon-192x192.png">
 
-    <!-- Fonts: Uber Fonts & Plus Jakarta Sans -->
-    <link rel="stylesheet" href="https://d1a3f4spazzrp4.cloudfront.net/kepler.gl/uber-fonts/4.0.0/superfine.css" />
+    <!-- Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- MapLibre GL JS 3D CSS (100% Gratis Tanpa Token) -->
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 
     <!-- SheetJS for Client-side Excel (.xlsx / .xls / .csv) Parsing -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -34,7 +33,7 @@
             color: #ffffff;
         }
 
-        #kepler-canvas {
+        #map-3d-canvas {
             width: 100vw;
             height: 100vh;
             position: absolute;
@@ -43,18 +42,14 @@
             z-index: 1;
             background: #0B132B;
         }
-        /* Dark Mode filter untuk OpenStreetMap agar tampil gelap ala Kepler tanpa perlu API Key */
-        #kepler-canvas.kepler-dark-tiles .leaflet-tile-pane {
-            filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(75%);
-        }
 
         /* Glassmorphism Panel Component */
         .glass-panel {
             background: rgba(11, 19, 43, 0.90);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.55);
             border-radius: 14px;
             pointer-events: auto;
         }
@@ -77,23 +72,20 @@
             gap: 6px;
             padding: 6px 11px;
             border-radius: 9px;
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.10);
             color: #ffffff;
             font-size: 11px;
             font-weight: 700;
             text-decoration: none;
             transition: all 0.2s ease;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
         }
         .back-btn:hover {
             background: #2563EB;
             border-color: #3B82F6;
         }
 
-        .header-title-box {
-            display: flex;
-            flex-direction: column;
-        }
+        .header-title-box { display: flex; flex-direction: column; }
         .header-title {
             color: #ffffff;
             font-size: 12px;
@@ -118,6 +110,7 @@
             z-index: 1100;
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 8px;
         }
 
@@ -138,81 +131,76 @@
         .btn-excel {
             background: linear-gradient(135deg, #059669 0%, #047857 100%);
             color: #ffffff;
-            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4);
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
-        .btn-excel:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.6);
-        }
+        .btn-excel:hover { transform: translateY(-1px); }
         .btn-draw {
             background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
             color: #ffffff;
-            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
-        .btn-draw:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6);
-        }
+        .btn-draw:hover { transform: translateY(-1px); }
         .btn-triage {
-            background: rgba(245, 158, 11, 0.15);
-            color: #FBBF24;
-            border: 1px solid rgba(245, 158, 11, 0.35);
-        }
-        .btn-triage:hover {
-            background: rgba(245, 158, 11, 0.25);
+            background: rgba(245, 158, 11, 0.18);
             color: #FDE68A;
+            border: 1px solid rgba(245, 158, 11, 0.4);
         }
-        .btn-toggle-kepler {
-            background: rgba(255, 255, 255, 0.08);
+        .btn-triage:hover { background: rgba(245, 158, 11, 0.28); }
+        .btn-toggle-panel {
+            background: rgba(11, 19, 43, 0.88);
             color: #E2E8F0;
             border: 1px solid rgba(255, 255, 255, 0.18);
         }
-        .btn-toggle-kepler:hover {
-            background: rgba(255, 255, 255, 0.16);
+        .btn-toggle-panel:hover { background: rgba(30, 41, 59, 0.95); color: #ffffff; }
+        .btn-3d-active {
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
             color: #ffffff;
+            border: 1px solid rgba(147, 197, 253, 0.5);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
         }
 
-        /* KEPLER NATIVE LEFT SIDEBAR PANEL */
-        .kepler-side-panel {
+        /* LEFT CONTROL SIDEBAR */
+        .control-side-panel {
             position: absolute;
             top: 68px;
             left: 14px;
             bottom: 24px;
-            width: 320px;
+            width: 315px;
             z-index: 1000;
-            background: #1E2430;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
         }
-        .kepler-side-panel.collapsed {
+        .control-side-panel.collapsed {
             transform: translateX(-340px);
             opacity: 0;
             pointer-events: none;
         }
 
-        .kepler-tab-nav {
+        .panel-tab-nav {
             display: flex;
-            background: #111722;
+            background: #0B132B;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             padding: 4px;
             gap: 2px;
         }
-        .kepler-tab-btn {
+        .panel-tab-btn {
             flex: 1;
             padding: 8px 4px;
             font-size: 11px;
             font-weight: 700;
-            color: #6A7485;
+            color: #64748B;
             background: none;
             border: none;
-            border-radius: 6px;
+            border-radius: 7px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
@@ -220,22 +208,15 @@
             gap: 3px;
             transition: all 0.15s ease;
         }
-        .kepler-tab-btn.active {
-            background: #1E2430;
-            color: #ffffff;
-        }
-        .kepler-tab-btn:hover { color: #CBD5E1; }
+        .panel-tab-btn.active { background: #1E293B; color: #ffffff; }
+        .panel-tab-btn:hover { color: #CBD5E1; }
 
-        .kepler-panel-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 14px;
-        }
-        .kepler-tab-content { display: none; }
-        .kepler-tab-content.active { display: block; }
+        .panel-body { flex: 1; overflow-y: auto; padding: 14px; }
+        .panel-tab-content { display: none; }
+        .panel-tab-content.active { display: block; }
 
-        /* Right Floating Tool Bar (Kepler Toolbar) */
-        .kepler-right-toolbar {
+        /* Right Floating Tool Bar */
+        .right-toolbar {
             position: absolute;
             top: 70px;
             right: 14px;
@@ -244,21 +225,23 @@
             flex-direction: column;
             gap: 6px;
         }
-        .kepler-tool-btn {
+        .tool-btn {
             width: 38px;
             height: 38px;
-            background: #1E2430;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 10px;
             color: #CBD5E1;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
             transition: all 0.15s ease;
+            font-size: 11px;
+            font-weight: 800;
         }
-        .kepler-tool-btn:hover, .kepler-tool-btn.active {
+        .tool-btn:hover, .tool-btn.active {
             background: #2563EB;
             color: #ffffff;
             border-color: #3B82F6;
@@ -268,7 +251,7 @@
         .bottom-stats-bar {
             position: absolute;
             bottom: 18px;
-            left: 350px;
+            left: 344px;
             z-index: 1000;
             display: flex;
             align-items: center;
@@ -276,31 +259,11 @@
             padding: 8px 16px;
             transition: left 0.3s ease;
         }
-        .kepler-side-panel.collapsed ~ .bottom-stats-bar {
-            left: 14px;
-        }
-        .stat-badge {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-        .stat-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-        .stat-label {
-            font-size: 10px;
-            font-weight: 600;
-            color: #94A3B8;
-            text-transform: uppercase;
-        }
-        .stat-val {
-            font-size: 12px;
-            font-weight: 800;
-            color: #ffffff;
-            font-family: monospace;
-        }
+        .control-side-panel.collapsed ~ .bottom-stats-bar { left: 14px; }
+        .stat-badge { display: flex; align-items: center; gap: 7px; }
+        .stat-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .stat-label { font-size: 10px; font-weight: 600; color: #94A3B8; text-transform: uppercase; }
+        .stat-val { font-size: 12px; font-weight: 800; color: #ffffff; font-family: monospace; }
 
         /* Drawing Mode HUD Overlay Bar */
         .drawing-hud-bar {
@@ -318,7 +281,6 @@
             gap: 12px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
             color: #ffffff;
-            animation: fadeInDown 0.25s ease;
         }
         .drawing-hud-bar.active { display: flex; }
 
@@ -326,7 +288,7 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.75);
+            background: rgba(0, 0, 0, 0.72);
             z-index: 3000;
             display: flex;
             align-items: center;
@@ -337,10 +299,7 @@
             backdrop-filter: blur(6px);
             padding: 16px;
         }
-        .modal-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
         .modal-card {
             width: 720px;
             max-width: 95vw;
@@ -387,7 +346,7 @@
         /* Form Inputs Dark */
         .form-input-dark {
             width: 100%;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.15);
             color: #ffffff;
             border-radius: 9px;
@@ -395,13 +354,10 @@
             font-size: 12px;
             outline: none;
         }
-        .form-input-dark:focus {
-            border-color: #3B82F6;
-            background: rgba(255, 255, 255, 0.08);
-        }
+        .form-input-dark:focus { border-color: #3B82F6; background: rgba(255, 255, 255, 0.09); }
         .form-select-dark {
             width: 100%;
-            background: #1E2430;
+            background: #1E293B;
             border: 1px solid rgba(255, 255, 255, 0.15);
             color: #ffffff;
             border-radius: 9px;
@@ -410,26 +366,9 @@
             outline: none;
         }
 
-        .table-dark {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 11px;
-            text-align: left;
-        }
-        .table-dark th {
-            background: #1E2430;
-            color: #94A3B8;
-            padding: 8px 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .table-dark td {
-            padding: 8px 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            color: #CBD5E1;
-        }
+        .table-dark { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+        .table-dark th { background: #1E2430; color: #94A3B8; padding: 8px 10px; font-weight: 700; text-transform: uppercase; font-size: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .table-dark td { padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #CBD5E1; }
 
         .toast-notif {
             position: absolute;
@@ -448,13 +387,9 @@
             align-items: center;
             gap: 8px;
             border: 1px solid rgba(255, 255, 255, 0.2);
-            animation: fadeInDown 0.3s ease;
-        }
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translate(-50%, -10px); }
-            to { opacity: 1; transform: translate(-50%, 0); }
         }
 
+        /* Custom MapLibre Markers */
         .pulse-marker-alert {
             width: 24px;
             height: 24px;
@@ -486,20 +421,38 @@
             color: #fff;
             cursor: pointer;
         }
+        .official-dot-marker {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+            cursor: pointer;
+        }
         @keyframes pulse-ring {
             0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
             70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
             100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
 
-        .corridor-label {
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid #6366F1;
-            color: #C7D2FE;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 6px;
+        /* MapLibre Popup Dark Styling */
+        .maplibregl-popup-content {
+            background: rgba(15, 23, 42, 0.96) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            border-radius: 14px !important;
+            padding: 12px 14px !important;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65) !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
+        .maplibregl-popup-tip {
+            border-top-color: rgba(15, 23, 42, 0.96) !important;
+            border-bottom-color: rgba(15, 23, 42, 0.96) !important;
+        }
+        .maplibregl-popup-close-button {
+            color: #94A3B8 !important;
+            font-size: 16px !important;
+            padding: 4px 8px !important;
         }
 
         .dropzone {
@@ -532,8 +485,8 @@
     </script>
     @endif
 
-    <!-- Fullscreen Map Canvas -->
-    <div id="kepler-canvas"></div>
+    <!-- Fullscreen 3D Map Canvas -->
+    <div id="map-3d-canvas"></div>
 
     <!-- Top Left Header -->
     <div class="executive-header glass-panel">
@@ -547,7 +500,7 @@
         <div class="header-title-box">
             <span class="header-title">
                 <span>Pemetaan Awal Lokasi Parkir</span>
-                <span style="font-size: 9px; padding: 2px 6px; border-radius: 5px; background: #2563EB; font-weight: 800;">DRAF</span>
+                <span style="font-size: 9px; padding: 2px 6px; border-radius: 5px; background: #2563EB; font-weight: 800;">3D GIS</span>
             </span>
             <span class="header-subtitle">Unit Pengelola Perparkiran • Jakarta Timur</span>
         </div>
@@ -555,26 +508,33 @@
 
     <!-- Top Right Action Controls -->
     <div class="top-action-bar">
-        <!-- 1. Tombol ON / OFF Sistem Bawaan Kepler -->
-        <button type="button" id="btnToggleKeplerPanel" class="btn-action btn-toggle-kepler glass-panel" title="Tampilkan / Sembunyikan Panel Kontrol Kepler Bawaan">
-            <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
-            <span>Sistem Kepler:</span>
-            <span id="txtKeplerStatus" style="color: #34D399; font-weight: 800;">ON</span>
+        <!-- 1. Switch 3D / 2D -->
+        <button type="button" id="btnToggle3D" class="btn-action btn-3d-active" title="Ubah sudut kamera antara 3D (Gedung & Koridor Timbul) dan 2D (Tampak Atas)">
+            <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+            <span>Tampilan:</span>
+            <span id="txt3dMode" style="font-weight: 900;">3D</span>
         </button>
 
-        <!-- 2. Tombol Tarik Garis (Drawing Tool) -->
+        <!-- 2. Tombol ON / OFF Panel Kontrol -->
+        <button type="button" id="btnToggleControlPanel" class="btn-action btn-toggle-panel glass-panel" title="Tampilkan / Sembunyikan Panel Kontrol Layer">
+            <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
+            <span>Panel Kontrol:</span>
+            <span id="txtPanelStatus" style="color: #34D399; font-weight: 800;">ON</span>
+        </button>
+
+        <!-- 3. Tombol Tarik Garis (Drawing Tool) -->
         <button type="button" id="btnStartDraw" class="btn-action btn-draw" title="Tarik garis / buat poligon draf koridor langsung di peta">
             <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
             <span>Tarik Garis Koridor</span>
         </button>
 
-        <!-- 3. Tombol Upload Rekap Excel / CSV (Bulk Ingestion) -->
+        <!-- 4. Tombol Upload Rekap Excel / CSV (Bulk Ingestion) -->
         <button type="button" id="btnOpenModalBulk" class="btn-action btn-excel" title="Upload rekap laporan banyak lokasi sekaligus via Excel atau CSV">
             <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-            <span>Upload Rekap Excel (Bulk)</span>
+            <span>Upload Rekap Excel</span>
         </button>
 
-        <!-- 4. Tombol Buka Drawer Disposisi -->
+        <!-- 5. Tombol Buka Drawer Disposisi -->
         <button type="button" id="btnOpenDrawer" class="btn-action btn-triage glass-panel">
             <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
             <span>Draf Laporan ({{ $drafts->count() }})</span>
@@ -586,47 +546,47 @@
         <div style="display: flex; align-items: center; gap: 8px;">
             <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #818CF8; animation: pulse-ring 1.5s infinite;"></span>
             <span id="lblDrawingTarget" style="font-size: 12px; font-weight: 800;">Mode Tarik Garis Aktif:</span>
-            <span style="font-size: 11px; color: #C7D2FE;">Klik sudut-sudut jalan / batas fisik parkiran. Dobel klik untuk selesai.</span>
+            <span style="font-size: 11px; color: #C7D2FE;">Klik sudut-sudut jalan / batas fisik parkiran. Klik Selesai bila cukup (min. 3 titik).</span>
         </div>
 
         <div style="display: flex; align-items: center; gap: 6px;">
             <span id="txtDrawLength" style="font-size: 11px; font-family: monospace; background: rgba(0,0,0,0.3); padding: 3px 7px; border-radius: 6px;">0 Titik</span>
+            <button type="button" id="btnUndoDraw" style="padding: 5px 9px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 7px; color: #E2E8F0; font-size: 11px; cursor: pointer;">Undo</button>
             <button type="button" id="btnFinishDraw" style="padding: 5px 12px; background: #10B981; border: none; border-radius: 7px; color: white; font-size: 11px; font-weight: 800; cursor: pointer;">Selesai</button>
             <button type="button" id="btnCancelDraw" style="padding: 5px 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 7px; color: #E2E8F0; font-size: 11px; cursor: pointer;">Batal</button>
         </div>
     </div>
 
-    <!-- KEPLER NATIVE LEFT SIDEBAR (ELEMEN BAWAAN ASLI KEPLER) -->
-    <div id="keplerSidePanel" class="kepler-side-panel">
-        <div class="kepler-tab-nav">
-            <button type="button" class="kepler-tab-btn active" data-tab="tabLayers" title="Layer Spasial">
+    <!-- LEFT CONTROL SIDEBAR -->
+    <div id="controlSidePanel" class="control-side-panel">
+        <div class="panel-tab-nav">
+            <button type="button" class="panel-tab-btn active" data-tab="tabLayers">
                 <svg style="width: 15px; height: 15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-                <span>Layers</span>
+                <span>Layer</span>
             </button>
-            <button type="button" class="kepler-tab-btn" data-tab="tabFilters" title="Filter Data">
-                <svg style="width: 15px; height: 15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
-                <span>Filters</span>
-            </button>
-            <button type="button" class="kepler-tab-btn" data-tab="tabBasemap" title="Base Map Style">
+            <button type="button" class="panel-tab-btn" data-tab="tabBasemap">
                 <svg style="width: 15px; height: 15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" /></svg>
-                <span>Base map</span>
+                <span>Peta Dasar</span>
             </button>
-            <button type="button" class="kepler-tab-btn" data-tab="tabInteract" title="Interaksi">
-                <svg style="width: 15px; height: 15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" /></svg>
-                <span>Interact</span>
+            <button type="button" class="panel-tab-btn" data-tab="tabFilters">
+                <svg style="width: 15px; height: 15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
+                <span>Filter</span>
+            </button>
+            <button type="button" class="panel-tab-btn" data-tab="tabGuide">
+                <svg style="width: 15px; height: 15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span>Navigasi 3D</span>
             </button>
         </div>
 
-        <div class="kepler-panel-body">
+        <div class="panel-body">
             <!-- TAB 1: LAYERS -->
-            <div id="tabLayers" class="kepler-tab-content active">
+            <div id="tabLayers" class="panel-tab-content active">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                    <span style="font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase;">Daftar Layer Spasial</span>
-                    <button type="button" onclick="document.getElementById('btnStartDraw').click()" style="padding: 3px 8px; font-size: 10px; font-weight: 700; background: rgba(79, 70, 229, 0.2); color: #A5B4FC; border: 1px solid rgba(79, 70, 229, 0.4); border-radius: 6px; cursor: pointer;">+ Tarik Garis</button>
+                    <span style="font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase;">Layer Spasial 3D</span>
+                    <button type="button" onclick="document.getElementById('btnStartDraw').click()" style="padding: 3px 8px; font-size: 10px; font-weight: 700; background: rgba(79, 70, 229, 0.25); color: #C7D2FE; border: 1px solid rgba(99, 102, 241, 0.45); border-radius: 6px; cursor: pointer;">+ Tarik Garis</button>
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <!-- Layer 1: Titik Resmi -->
                     <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
@@ -637,11 +597,10 @@
                         </div>
                     </div>
 
-                    <!-- Layer 2: Draf Laporan Masuk -->
                     <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                                <input type="checkbox" id="chkDraftPoints" checked style="accent-color: #F59E0B;">
+                                <input type="checkbox" id="chkDraftPoints" checked style="accent-color: #EF4444;">
                                 <span>Draf Laporan Rekap ({{ $drafts->count() }})</span>
                             </label>
                             <span style="font-size: 9px; padding: 1px 5px; border-radius: 4px; background: rgba(239, 68, 68, 0.2); color: #FCA5A5;">
@@ -650,18 +609,16 @@
                         </div>
                     </div>
 
-                    <!-- Layer 3: Garis Koridor Hasil Tarik Garis -->
                     <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
                                 <input type="checkbox" id="chkDraftCorridors" checked style="accent-color: #6366F1;">
-                                <span>Garis Koridor Ditarik ({{ $drafts->whereNotNull('draf_polygon_koordinat')->count() }})</span>
+                                <span>Blok Koridor 3D ({{ $drafts->whereNotNull('draf_polygon_koordinat')->count() }})</span>
                             </label>
                             <span style="width: 8px; height: 8px; border-radius: 50%; background: #6366F1;"></span>
                         </div>
                     </div>
 
-                    <!-- Layer 4: Zona Buffer Fasum -->
                     <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <label style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
@@ -674,69 +631,62 @@
                 </div>
             </div>
 
-            <!-- TAB 2: FILTERS -->
-            <div id="tabFilters" class="kepler-tab-content">
-                <span style="font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 12px;">Filter Spasial Data</span>
+            <!-- TAB 2: BASEMAP STYLES -->
+            <div id="tabBasemap" class="panel-tab-content">
+                <span style="font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 12px;">Gaya Peta 3D (Gratis Tanpa API Key)</span>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+                    <button type="button" id="btnStyleLiberty" style="padding: 10px 6px; font-size: 10px; font-weight: 700; border-radius: 8px; border: 1px solid #3B82F6; background: #2563EB; color: white; cursor: pointer; text-align: center;">Kota 3D (Gedung)</button>
+                    <button type="button" id="btnStyleSatellite" style="padding: 10px 6px; font-size: 10px; font-weight: 700; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #CBD5E1; cursor: pointer; text-align: center;">Satelit HD</button>
+                    <button type="button" id="btnStyleBright" style="padding: 10px 6px; font-size: 10px; font-weight: 700; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #CBD5E1; cursor: pointer; text-align: center;">Terang 3D</button>
+                    <button type="button" id="btnStyleOsm" style="padding: 10px 6px; font-size: 10px; font-weight: 700; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #CBD5E1; cursor: pointer; text-align: center;">OpenStreetMap</button>
+                </div>
+
+                <div style="font-size: 10px; color: #94A3B8; background: rgba(255,255,255,0.04); padding: 10px; border-radius: 8px; line-height: 1.5;">
+                    <strong>Tips:</strong> Pilih <em>Kota 3D</em> untuk melihat bangunan 3D Jakarta Timur, atau <em>Satelit HD</em> untuk menarik garis koridor presisi mengikuti marka jalan.
+                </div>
+            </div>
+
+            <!-- TAB 3: FILTERS -->
+            <div id="tabFilters" class="panel-tab-content">
+                <span style="font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 12px;">Filter Draf Laporan</span>
                 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 11px;">
                     <div>
                         <label style="display: block; color: #CBD5E1; margin-bottom: 4px; font-weight: 700;">Status Tarik Garis Koridor</label>
                         <select id="filterCorridorStatus" class="form-select-dark">
                             <option value="all">Semua Titik Draf Laporan</option>
-                            <option value="needs_line">⚠️ Hanya yang Belum Ditarik Garis</option>
-                            <option value="has_line">✅ Hanya yang Sudah Ada Garis</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label style="display: block; color: #CBD5E1; margin-bottom: 4px; font-weight: 700;">Tipologi Tempat Parkir</label>
-                        <select id="filterTipologi" class="form-select-dark">
-                            <option value="all">Semua Tipologi</option>
-                            <option value="tepi_jalan">Hanya Tepi Jalan (On-Street)</option>
-                            <option value="pelataran_usaha">Hanya Pelataran Ruko/Minimarket</option>
-                            <option value="dalam_gedung">Hanya Dalam Gedung (Off-Street)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label style="display: block; color: #CBD5E1; margin-bottom: 4px; font-weight: 700;">Status Penugasan Draf</label>
-                        <select id="filterStatusAlur" class="form-select-dark">
-                            <option value="all">Semua Status Draf</option>
-                            <option value="draft_laporan">Hanya Belum Ditugaskan</option>
-                            <option value="ditugaskan">Hanya Sudah Ditugaskan ke Staf</option>
+                            <option value="needs_line">Hanya yang Belum Ditarik Garis</option>
+                            <option value="has_line">Hanya yang Sudah Ada Garis</option>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <!-- TAB 3: BASEMAP (KEPLER STYLES) -->
-            <div id="tabBasemap" class="kepler-tab-content">
-                <span style="font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 12px;">Map Style</span>
-                
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
-                    <button type="button" id="btnStyleDark" style="padding: 10px 6px; font-size: 10px; font-weight: 700; border-radius: 8px; border: 1px solid #3B82F6; background: #2563EB; color: white; cursor: pointer; text-align: center;">Dark Matter</button>
-                    <button type="button" id="btnStyleSatellite" style="padding: 10px 6px; font-size: 10px; font-weight: 700; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #CBD5E1; cursor: pointer; text-align: center;">Satellite HD</button>
-                    <button type="button" id="btnStylePositron" style="padding: 10px 6px; font-size: 10px; font-weight: 700; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #CBD5E1; cursor: pointer; text-align: center;">Positron Light</button>
-                    <button type="button" id="btnStyleOsm" style="padding: 10px 6px; font-size: 10px; font-weight: 700; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #CBD5E1; cursor: pointer; text-align: center;">OpenStreetMap</button>
+            <!-- TAB 4: NAVIGASI 3D -->
+            <div id="tabGuide" class="panel-tab-content">
+                <span style="font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 10px;">Kontrol Kamera 3D</span>
+                <div style="font-size: 11px; color: #CBD5E1; line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="background: rgba(255,255,255,0.04); padding: 8px 10px; border-radius: 8px;">
+                        <strong style="color: #60A5FA;">Geser Peta:</strong> Klik kiri + tahan & geser
+                    </div>
+                    <div style="background: rgba(255,255,255,0.04); padding: 8px 10px; border-radius: 8px;">
+                        <strong style="color: #60A5FA;">Putar & Miringkan 3D:</strong> Klik kanan + geser (atau Ctrl + geser)
+                    </div>
+                    <div style="background: rgba(255,255,255,0.04); padding: 8px 10px; border-radius: 8px;">
+                        <strong style="color: #60A5FA;">Zoom In / Out:</strong> Scroll mouse atau tombol +/- di kanan bawah
+                    </div>
                 </div>
-            </div>
-
-            <!-- TAB 4: INTERACTION -->
-            <div id="tabInteract" class="kepler-tab-content">
-                <span style="font-size: 11px; font-weight: 800; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 12px;">Pengaturan Interaksi</span>
-                <p style="font-size: 11px; color: #94A3B8; line-height: 1.4;">
-                    Admin dapat mengklik pin untuk melihat detail atau menarik garis koridor manual.
-                </p>
             </div>
         </div>
     </div>
 
-    <!-- Right Kepler Toolbar -->
-    <div class="kepler-right-toolbar">
-        <button type="button" class="kepler-tool-btn" onclick="document.getElementById('btnStartDraw').click()" title="Tarik Garis / Gambar Poligon">
+    <!-- Right Toolbar -->
+    <div class="right-toolbar">
+        <button type="button" class="tool-btn" onclick="document.getElementById('btnStartDraw').click()" title="Tarik Garis / Gambar Poligon">
             <svg style="width: 17px; height: 17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
         </button>
 
-        <button type="button" class="kepler-tool-btn" id="btnCenterJaktim" title="Pusatkan Kamera ke Jakarta Timur">
+        <button type="button" class="tool-btn" id="btnCenterJaktim" title="Pusatkan Kamera ke Jakarta Timur">
             <svg style="width: 17px; height: 17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
         </button>
     </div>
@@ -747,30 +697,24 @@
             <span class="stat-dot" style="background: #059669; box-shadow: 0 0 8px #059669;"></span>
             <div><span class="stat-label">Titik Resmi</span><span class="stat-val" style="margin-left: 4px;">{{ $lokasis->count() }}</span></div>
         </div>
-
         <div style="width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15);"></div>
-
         <div class="stat-badge">
             <span class="stat-dot" style="background: #EF4444; box-shadow: 0 0 8px #EF4444;"></span>
-            <div><span class="stat-label">Perlu Ditarik Garis</span><span class="stat-val" style="margin-left: 4px; color: #FCA5A5;">{{ $drafts->whereNull('draf_polygon_koordinat')->count() }}</span></div>
+            <div><span class="stat-label">Perlu Garis</span><span class="stat-val" style="margin-left: 4px; color: #FCA5A5;">{{ $drafts->whereNull('draf_polygon_koordinat')->count() }}</span></div>
         </div>
-
         <div style="width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15);"></div>
-
         <div class="stat-badge">
             <span class="stat-dot" style="background: #6366F1; box-shadow: 0 0 8px #6366F1;"></span>
             <div><span class="stat-label">Garis Ditarik</span><span class="stat-val" style="margin-left: 4px; color: #C7D2FE;">{{ $drafts->whereNotNull('draf_polygon_koordinat')->count() }}</span></div>
         </div>
-
         <div style="width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15);"></div>
-
         <div class="stat-badge">
             <span class="stat-dot" style="background: #3B82F6; box-shadow: 0 0 8px #3B82F6;"></span>
             <div><span class="stat-label">Ditugaskan Staf</span><span class="stat-val" style="margin-left: 4px;">{{ $drafts->where('status_alur', 'ditugaskan')->count() }}</span></div>
         </div>
     </div>
 
-    <!-- MODAL 1: UPLOAD REKAP EXCEL / CSV (BULK INGESTION BANYAK LOKASI) -->
+    <!-- MODAL 1: UPLOAD REKAP EXCEL / CSV (BULK INGESTION) -->
     <div id="modalBulkOverlay" class="modal-overlay">
         <div class="modal-card">
             <div style="padding: 16px 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: space-between;">
@@ -825,9 +769,7 @@
                         <span style="font-size: 11px; font-weight: 800; color: #34D399;">
                             Hasil Pembacaan: <span id="txtCountDetected">0</span> Lokasi Siap Diimpor
                         </span>
-                        <span style="font-size: 10px; color: #F59E0B;">Admin dapat menarik garis manual untuk tiap titik di peta</span>
                     </div>
-
                     <div style="max-height: 200px; overflow-y: auto; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px;">
                         <table class="table-dark">
                             <thead>
@@ -903,7 +845,7 @@
         <div class="drawer-content">
             <div style="padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: space-between;">
                 <div>
-                    <h3 style="margin: 0; font-size: 14px; font-weight: 800; color: #ffffff;">Draf Laporan Masuk (Alur 2)</h3>
+                    <h3 style="margin: 0; font-size: 14px; font-weight: 800; color: #ffffff;">Draf Laporan Masuk</h3>
                     <p style="margin: 2px 0 0 0; font-size: 11px; color: #94A3B8;">Tarik garis batas manual lalu disposisikan ke staf</p>
                 </div>
                 <button type="button" id="btnCloseDrawer" style="background: none; border: none; color: #94A3B8; cursor: pointer; font-size: 18px;">✕</button>
@@ -924,44 +866,34 @@
                             {{ $draft->kategori_label }}
                         </span>
 
-                        <!-- Status Garis -->
                         @if(!empty($draft->draf_polygon_koordinat))
-                            <span style="font-size: 10px; font-weight: 800; color: #818CF8; display: flex; align-items: center; gap: 4px;">
-                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #818CF8;"></span>
-                                Garis Ditarik ({{ count($draft->draf_polygon_koordinat) }} sudut)
-                            </span>
+                            <span style="font-size: 10px; font-weight: 800; color: #818CF8;">Garis Ditarik ({{ count($draft->draf_polygon_koordinat) }} sudut)</span>
                         @else
-                            <span style="font-size: 10px; font-weight: 800; color: #EF4444; display: flex; align-items: center; gap: 4px;">
-                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #EF4444;"></span>
-                                Belum Ditarik Garis
-                            </span>
+                            <span style="font-size: 10px; font-weight: 800; color: #EF4444;">Belum Ditarik Garis</span>
                         @endif
                     </div>
 
                     <h4 style="margin: 0; font-size: 12px; font-weight: 800; color: #ffffff;">{{ $draft->nama_lokasi }}</h4>
                     <p style="margin: 3px 0 8px 0; font-size: 11px; color: #94A3B8; line-height: 1.3;">{{ $draft->alamat }}</p>
-
-                    <!-- Status Petugas -->
                     <div style="font-size: 10px; color: #CBD5E1; margin-bottom: 8px;">
                         <strong>Petugas:</strong> {{ $draft->staf ? $draft->staf->name : 'Belum Ditugaskan' }}
                     </div>
 
-                    <!-- Action Buttons -->
                     <div style="display: flex; gap: 5px; flex-wrap: wrap;">
                         <button type="button" onclick="focusOnDraft({{ $draft->id }}, {{ $draft->latitude }}, {{ $draft->longitude }})" style="padding: 5px 9px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 7px; color: white; font-size: 10px; font-weight: 700; cursor: pointer;">
-                            🎯 Fokus Peta
+                            Fokus Peta
                         </button>
 
                         @if(empty($draft->draf_polygon_koordinat))
                             <button type="button" onclick="startDrawingForDraft({{ $draft->id }}, '{{ addslashes($draft->nama_lokasi) }}', {{ $draft->latitude }}, {{ $draft->longitude }})" style="padding: 5px 9px; background: #4F46E5; border: 1px solid #6366F1; border-radius: 7px; color: white; font-size: 10px; font-weight: 800; cursor: pointer;">
-                                ✏️ Tarik Garis Manual
+                                Tarik Garis
                             </button>
                         @else
-                            <button type="button" onclick="startDrawingForDraft({{ $draft->id }}, '{{ addslashes($draft->nama_lokasi) }}', {{ $draft->latitude }}, {{ $draft->longitude }})" style="padding: 5px 9px; background: rgba(99, 102, 241, 0.25); border: 1px solid #6366F1; border-radius: 7px; color: #C7D2FE; font-size: 10px; font-weight: 700; cursor: pointer;" title="Gambar ulang garis koridor ini">
-                                ✏️ Ubah Garis
+                            <button type="button" onclick="startDrawingForDraft({{ $draft->id }}, '{{ addslashes($draft->nama_lokasi) }}', {{ $draft->latitude }}, {{ $draft->longitude }})" style="padding: 5px 9px; background: rgba(99, 102, 241, 0.25); border: 1px solid #6366F1; border-radius: 7px; color: #C7D2FE; font-size: 10px; font-weight: 700; cursor: pointer;">
+                                Ubah Garis
                             </button>
-                            <button type="button" onclick="deleteCorridor({{ $draft->id }}, '{{ addslashes($draft->nama_lokasi) }}')" style="padding: 5px 9px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 7px; color: #FCA5A5; font-size: 10px; font-weight: 700; cursor: pointer;" title="Hapus garis koridor ini">
-                                🗑️ Hapus Garis
+                            <button type="button" onclick="deleteCorridor({{ $draft->id }}, '{{ addslashes($draft->nama_lokasi) }}')" style="padding: 5px 9px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 7px; color: #FCA5A5; font-size: 10px; font-weight: 700; cursor: pointer;">
+                                Hapus Garis
                             </button>
                         @endif
 
@@ -970,7 +902,6 @@
                         </button>
                     </div>
 
-                    <!-- Inline Assign Form -->
                     <div id="assignForm_{{ $draft->id }}" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1);">
                         <form action="{{ route('map.kepler.assign', $draft->id) }}" method="POST">
                             @csrf
@@ -996,8 +927,8 @@
         </div>
     </div>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- MapLibre GL JS 3D -->
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -1006,163 +937,292 @@
             const fasilitasData   = @json($fasilitas);
             const csrfToken       = '{{ csrf_token() }}';
 
-            // Inisialisasi Leaflet
-            const map = L.map('kepler-canvas', {
-                zoomControl: false,
-                attributionControl: false
-            }).setView([-6.2250, 106.8850], 13);
-
-            L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-            // Basemap Layers (100% Gratis Tanpa API Key)
-            const mapContainer = document.getElementById('kepler-canvas');
-            const tileDarkOsm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-            const tileSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
-            const tileEsriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
-            const tileOsm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
-
-            // Aktifkan tema gelap default
-            mapContainer.classList.add('kepler-dark-tiles');
-
-            const styleButtons = {
-                dark: document.getElementById('btnStyleDark'),
-                sat: document.getElementById('btnStyleSatellite'),
-                light: document.getElementById('btnStylePositron'),
-                osm: document.getElementById('btnStyleOsm')
-            };
-
-            let currentTile = tileDarkOsm;
-            function switchTile(newTile, isDark, activeKey) {
-                map.removeLayer(currentTile);
-                map.addLayer(newTile);
-                currentTile = newTile;
-
-                if (isDark) mapContainer.classList.add('kepler-dark-tiles');
-                else mapContainer.classList.remove('kepler-dark-tiles');
-
-                Object.keys(styleButtons).forEach(k => {
-                    const btn = styleButtons[k];
-                    if (k === activeKey) {
-                        btn.style.background = '#2563EB';
-                        btn.style.borderColor = '#3B82F6';
-                        btn.style.color = '#ffffff';
-                    } else {
-                        btn.style.background = 'rgba(255,255,255,0.06)';
-                        btn.style.borderColor = 'rgba(255,255,255,0.2)';
-                        btn.style.color = '#CBD5E1';
-                    }
-                });
+            // Helper: Buat lingkaran GeoJSON untuk Zona Buffer Fasum (meter)
+            function createGeoJsonCircle(lng, lat, radiusMeters, points = 40) {
+                const coords = [];
+                const km = radiusMeters / 1000;
+                const dX = km / (111.320 * Math.cos(lat * Math.PI / 180));
+                const dY = km / 110.574;
+                for (let i = 0; i <= points; i++) {
+                    const theta = (i / points) * (2 * Math.PI);
+                    coords.push([lng + dX * Math.cos(theta), lat + dY * Math.sin(theta)]);
+                }
+                return [coords];
             }
 
-            styleButtons.dark.addEventListener('click', () => switchTile(tileDarkOsm, true, 'dark'));
-            styleButtons.sat.addEventListener('click', () => switchTile(tileSat, false, 'sat'));
-            styleButtons.light.addEventListener('click', () => switchTile(tileEsriStreet, false, 'light'));
-            styleButtons.osm.addEventListener('click', () => switchTile(tileOsm, false, 'osm'));
+            // Basemap Styles (100% Gratis Tanpa Token)
+            const STYLES = {
+                liberty: 'https://tiles.openfreemap.org/styles/liberty',
+                bright: 'https://tiles.openfreemap.org/styles/bright',
+                satellite: {
+                    version: 8,
+                    sources: {
+                        'esri-sat': {
+                            type: 'raster',
+                            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                            tileSize: 256,
+                            maxzoom: 19
+                        }
+                    },
+                    layers: [{ id: 'esri-sat-layer', type: 'raster', source: 'esri-sat' }]
+                },
+                osm: {
+                    version: 8,
+                    sources: {
+                        'osm-raster': {
+                            type: 'raster',
+                            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+                            tileSize: 256,
+                            maxzoom: 19
+                        }
+                    },
+                    layers: [{ id: 'osm-raster-layer', type: 'raster', source: 'osm-raster' }]
+                }
+            };
 
-            // Layer Groups
-            const layerOfficialPoints = L.layerGroup().addTo(map);
-            const layerDraftPoints    = L.layerGroup().addTo(map);
-            const layerDraftCorridors = L.layerGroup().addTo(map);
-            const layerBufferZones    = L.layerGroup().addTo(map);
+            let is3DMode = true;
+            let boundaryGeoJson = null;
 
+            // Inisialisasi MapLibre GL 3D
+            const map = new maplibregl.Map({
+                container: 'map-3d-canvas',
+                style: STYLES.liberty,
+                center: [106.8850, -6.2250],
+                zoom: 14.2,
+                pitch: 52,
+                bearing: -15,
+                antialias: true
+            });
+
+            map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+
+            // Siapkan GeoJSON untuk Blok Koridor 3D & Buffer Fasum
+            function buildCorridorsGeoJson() {
+                const features = [];
+                draftsData.forEach(draft => {
+                    if (draft.draf_polygon_koordinat && Array.isArray(draft.draf_polygon_koordinat) && draft.draf_polygon_koordinat.length >= 3) {
+                        const ring = draft.draf_polygon_koordinat.map(pt => [parseFloat(pt[1]), parseFloat(pt[0])]);
+                        if (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1]) {
+                            ring.push(ring[0]);
+                        }
+                        features.push({
+                            type: 'Feature',
+                            properties: { id: draft.id, nama: draft.nama_lokasi },
+                            geometry: { type: 'Polygon', coordinates: [ring] }
+                        });
+                    }
+                });
+                return { type: 'FeatureCollection', features };
+            }
+
+            function buildBuffersGeoJson() {
+                const features = [];
+                fasilitasData.forEach(f => {
+                    if (!f.latitude || !f.longitude) return;
+                    features.push({
+                        type: 'Feature',
+                        properties: { nama: f.nama_fasilitas, radius: f.radius_buffer_meter || 50 },
+                        geometry: {
+                            type: 'Polygon',
+                            coordinates: createGeoJsonCircle(parseFloat(f.longitude), parseFloat(f.latitude), f.radius_buffer_meter || 50)
+                        }
+                    });
+                });
+                return { type: 'FeatureCollection', features };
+            }
+
+            // State Drawing
+            let isDrawing = false;
+            let drawPoints = []; // [[lat, lng], ...] agar 100% kompatibel dengan Leaflet Staf
+            let currentTargetDraftId = null;
+            let currentTargetDraftName = null;
+
+            function getDrawingGeoJson() {
+                if (drawPoints.length === 0) return { type: 'FeatureCollection', features: [] };
+                const features = [];
+                drawPoints.forEach(pt => {
+                    features.push({
+                        type: 'Feature',
+                        geometry: { type: 'Point', coordinates: [pt[1], pt[0]] }
+                    });
+                });
+                if (drawPoints.length >= 2) {
+                    const lineCoords = drawPoints.map(pt => [pt[1], pt[0]]);
+                    features.push({
+                        type: 'Feature',
+                        geometry: { type: 'LineString', coordinates: lineCoords }
+                    });
+                }
+                if (drawPoints.length >= 3) {
+                    const ring = drawPoints.map(pt => [pt[1], pt[0]]);
+                    ring.push(ring[0]);
+                    features.push({
+                        type: 'Feature',
+                        geometry: { type: 'Polygon', coordinates: [ring] }
+                    });
+                }
+                return { type: 'FeatureCollection', features };
+            }
+
+            // Tambahkan semua custom layer (dipanggil saat awal & setiap kali ganti Basemap)
+            function addCustomLayers() {
+                // 1. Batas Wilayah Jakarta Timur
+                if (boundaryGeoJson) {
+                    if (!map.getSource('jaktim-boundary')) {
+                        map.addSource('jaktim-boundary', { type: 'geojson', data: boundaryGeoJson });
+                        map.addLayer({
+                            id: 'jaktim-boundary-line',
+                            type: 'line',
+                            source: 'jaktim-boundary',
+                            paint: { 'line-color': '#2563EB', 'line-width': 2.5, 'line-dasharray': [4, 2] }
+                        });
+                    }
+                }
+
+                // 2. Zona Buffer Fasum (50m)
+                if (!map.getSource('fasum-buffers')) {
+                    map.addSource('fasum-buffers', { type: 'geojson', data: buildBuffersGeoJson() });
+                    map.addLayer({
+                        id: 'fasum-buffers-fill',
+                        type: 'fill',
+                        source: 'fasum-buffers',
+                        paint: { 'fill-color': '#06B6D4', 'fill-opacity': 0.16 }
+                    });
+                    map.addLayer({
+                        id: 'fasum-buffers-outline',
+                        type: 'line',
+                        source: 'fasum-buffers',
+                        paint: { 'line-color': '#0891B2', 'line-width': 1.5, 'line-dasharray': [3, 3] }
+                    });
+                }
+
+                // 3. Blok Koridor Parkir 3D (Extruded)
+                if (!map.getSource('draft-corridors')) {
+                    map.addSource('draft-corridors', { type: 'geojson', data: buildCorridorsGeoJson() });
+                    map.addLayer({
+                        id: 'draft-corridors-3d',
+                        type: 'fill-extrusion',
+                        source: 'draft-corridors',
+                        paint: {
+                            'fill-extrusion-color': '#6366F1',
+                            'fill-extrusion-height': is3DMode ? 4.5 : 0.2,
+                            'fill-extrusion-base': 0,
+                            'fill-extrusion-opacity': 0.72
+                        }
+                    });
+                    map.addLayer({
+                        id: 'draft-corridors-outline',
+                        type: 'line',
+                        source: 'draft-corridors',
+                        paint: { 'line-color': '#A5B4FC', 'line-width': 2 }
+                    });
+                }
+
+                // 4. Layer Drawing Aktif
+                if (!map.getSource('active-drawing')) {
+                    map.addSource('active-drawing', { type: 'geojson', data: getDrawingGeoJson() });
+                    map.addLayer({
+                        id: 'active-drawing-fill',
+                        type: 'fill',
+                        source: 'active-drawing',
+                        filter: ['==', '$type', 'Polygon'],
+                        paint: { 'fill-color': '#818CF8', 'fill-opacity': 0.35 }
+                    });
+                    map.addLayer({
+                        id: 'active-drawing-line',
+                        type: 'line',
+                        source: 'active-drawing',
+                        filter: ['==', '$type', 'LineString'],
+                        paint: { 'line-color': '#C7D2FE', 'line-width': 3, 'line-dasharray': [3, 2] }
+                    });
+                    map.addLayer({
+                        id: 'active-drawing-points',
+                        type: 'circle',
+                        source: 'active-drawing',
+                        filter: ['==', '$type', 'Point'],
+                        paint: { 'circle-radius': 6, 'circle-color': '#4F46E5', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 }
+                    });
+                }
+
+                syncLayerVisibilities();
+            }
+
+            // Muat GeoJSON Batas Wilayah Jakarta Timur
+            fetch('/geojson/jakarta_timur_mask.json')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.boundaryPoints) {
+                        const lineCoords = data.boundaryPoints.map(pt => [pt[1], pt[0]]);
+                        boundaryGeoJson = {
+                            type: 'Feature',
+                            geometry: { type: 'LineString', coordinates: lineCoords }
+                        };
+                        if (map.isStyleLoaded()) addCustomLayers();
+                    }
+                })
+                .catch(() => {});
+
+            map.on('style.load', addCustomLayers);
+
+            // RENDER MARKERS (HTML Markers tetap utuh meski ganti style!)
+            const officialMarkers = [];
+            const draftMarkers = [];
             window.draftMarkersMap = {};
-            window.corridorLayersMap = {};
 
-            // 1. RENDER TITIK RESMI DISHUB
-            lokasisOfficial.forEach(function (loc) {
+            // 1. Titik Resmi Dishub
+            lokasisOfficial.forEach(loc => {
                 if (!loc.latitude || !loc.longitude) return;
-
-                let color = '#2563EB';
-                let alertBadge = 'Normal';
+                let color = '#2563EB', alertBadge = 'Normal';
                 if (loc.rekomendasi_topsis === 'penertiban_segera') { color = '#E11D48'; alertBadge = 'Prioritas 1: Penertiban'; }
                 else if (loc.rekomendasi_topsis === 'pengawasan_berkala') { color = '#F59E0B'; alertBadge = 'Prioritas 2: Pengawasan'; }
                 else if (loc.rekomendasi_topsis === 'rekomendasi_mitra') { color = '#059669'; alertBadge = 'Prioritas 3: Mitra'; }
 
-                const m = L.circleMarker([loc.latitude, loc.longitude], {
-                    radius: 8,
-                    fillColor: color,
-                    color: '#ffffff',
-                    weight: 2,
-                    opacity: 0.9,
-                    fillOpacity: 0.85
-                });
+                const el = document.createElement('div');
+                el.className = 'official-dot-marker';
+                el.style.background = color;
 
-                m.bindPopup(`
-                    <div style="font-size: 11px;">
+                const popup = new maplibregl.Popup({ offset: 14 }).setHTML(`
+                    <div style="font-size: 11px; min-width: 210px;">
                         <span style="font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: ${color}; color: white;">${alertBadge}</span>
                         <h4 style="margin: 6px 0 2px 0; font-size: 13px; font-weight: 800; color: #fff;">${loc.nama_lokasi}</h4>
                         <p style="margin: 0 0 6px 0; color: #94A3B8; font-size: 10px;">${loc.alamat || '-'}</p>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 10px; background: rgba(255,255,255,0.06); padding: 6px; border-radius: 6px;">
                             <div><strong>Kapasitas:</strong> ${loc.kapasitas} SRP</div>
                             <div><strong>Tipologi:</strong> ${loc.kategori_label || '-'}</div>
-                            <div><strong>Skor TOPSIS:</strong> ${loc.skor_topsis ? Number(loc.skor_topsis).toFixed(3) : '-'}</div>
-                            <div><strong>Status Buffer:</strong> ${loc.is_violating_buffer ? '⚠️ Melanggar' : '✅ Aman'}</div>
                         </div>
                     </div>
                 `);
-                layerOfficialPoints.addLayer(m);
+
+                const m = new maplibregl.Marker({ element: el })
+                    .setLngLat([parseFloat(loc.longitude), parseFloat(loc.latitude)])
+                    .setPopup(popup)
+                    .addTo(map);
+                officialMarkers.push({ marker: m, el });
             });
 
-            // 2. RENDER ZONA BUFFER FASUM (50M)
-            fasilitasData.forEach(function (fasum) {
-                if (!fasum.latitude || !fasum.longitude) return;
-                const bufferCircle = L.circle([fasum.latitude, fasum.longitude], {
-                    radius: fasum.radius_buffer_meter || 50,
-                    color: '#06B6D4',
-                    weight: 1.5,
-                    fillColor: '#06B6D4',
-                    fillOpacity: 0.12,
-                    dashArray: '4, 4'
-                });
-                bufferCircle.bindTooltip(`Fasum: ${fasum.nama_fasilitas} (Buffer 50m)`, { sticky: true, className: 'corridor-label' });
-                layerBufferZones.addLayer(bufferCircle);
-            });
-
-            // 3. RENDER DRAF LAPORAN & GARIS MANUAL CORRIDORS
-            draftsData.forEach(function (draft) {
+            // 2. Titik Draf Laporan
+            draftsData.forEach(draft => {
                 if (!draft.latitude || !draft.longitude) return;
-
                 const hasLine = draft.draf_polygon_koordinat && Array.isArray(draft.draf_polygon_koordinat) && draft.draf_polygon_koordinat.length >= 3;
 
-                // Icon: Merah berkedip jika belum ditarik garis, Indigo jika sudah
-                const draftIcon = L.divIcon({
-                    className: 'custom-draft-icon',
-                    html: hasLine
-                        ? `<div class="pulse-marker-done" title="Garis Ditarik: ${draft.nama_lokasi}">✓</div>`
-                        : `<div class="pulse-marker-alert" title="Perlu Ditarik Garis: ${draft.nama_lokasi}">!</div>`,
-                    iconSize: [24, 24],
-                    iconAnchor: [12, 12]
-                });
+                const el = document.createElement('div');
+                el.className = hasLine ? 'pulse-marker-done' : 'pulse-marker-alert';
+                el.innerText = hasLine ? '✓' : '!';
+                el.title = draft.nama_lokasi;
 
-                const draftMarker = L.marker([draft.latitude, draft.longitude], { icon: draftIcon });
-                draftMarker.draftId = draft.id;
-                window.draftMarkersMap[draft.id] = draftMarker;
+                const safeName = draft.nama_lokasi.replace(/'/g, "\\'");
+                const actionBtns = !hasLine
+                    ? `<button onclick="startDrawingForDraft(${draft.id}, '${safeName}', ${draft.latitude}, ${draft.longitude})" style="width: 100%; padding: 7px; background: #4F46E5; border: 1px solid #6366F1; border-radius: 6px; color: white; font-size: 11px; font-weight: 800; cursor: pointer; margin-bottom: 6px;">Tarik Garis Koridor Manual</button>`
+                    : `<div style="display: flex; gap: 4px; margin-bottom: 6px;">
+                           <button onclick="startDrawingForDraft(${draft.id}, '${safeName}', ${draft.latitude}, ${draft.longitude})" style="flex: 1; padding: 6px; background: rgba(99, 102, 241, 0.25); border: 1px solid #6366F1; border-radius: 6px; color: #C7D2FE; font-size: 10px; font-weight: 700; cursor: pointer;">Gambar Ulang</button>
+                           <button onclick="deleteCorridor(${draft.id}, '${safeName}')" style="flex: 1; padding: 6px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; color: #FCA5A5; font-size: 10px; font-weight: 700; cursor: pointer;">Hapus Garis</button>
+                       </div>`;
 
-                let actionBtns = '';
-                if (!hasLine) {
-                    actionBtns = `
-                        <button onclick="startDrawingForDraft(${draft.id}, '${draft.nama_lokasi.replace(/'/g, "\\'")}', ${draft.latitude}, ${draft.longitude})" style="width: 100%; padding: 7px; background: #4F46E5; border: 1px solid #6366F1; border-radius: 6px; color: white; font-size: 11px; font-weight: 800; cursor: pointer; margin-bottom: 6px;">
-                            ✏️ Tarik Garis Koridor Manual
-                        </button>
-                    `;
-                } else {
-                    actionBtns = `
-                        <div style="display: flex; gap: 4px; margin-bottom: 6px;">
-                            <button onclick="startDrawingForDraft(${draft.id}, '${draft.nama_lokasi.replace(/'/g, "\\'")}', ${draft.latitude}, ${draft.longitude})" style="flex: 1; padding: 6px; background: rgba(99, 102, 241, 0.25); border: 1px solid #6366F1; border-radius: 6px; color: #C7D2FE; font-size: 10px; font-weight: 700; cursor: pointer;">
-                                ✏️ Gambar Ulang
-                            </button>
-                            <button onclick="deleteCorridor(${draft.id}, '${draft.nama_lokasi.replace(/'/g, "\\'")}')" style="flex: 1; padding: 6px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; color: #FCA5A5; font-size: 10px; font-weight: 700; cursor: pointer;">
-                                🗑️ Hapus Garis
-                            </button>
-                        </div>
-                    `;
-                }
-
-                draftMarker.bindPopup(`
+                const popup = new maplibregl.Popup({ offset: 16 }).setHTML(`
                     <div style="font-size: 11px; min-width: 230px;">
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
                             <span style="font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; ${hasLine ? 'background: #6366F1; color: white;' : 'background: #EF4444; color: white;'}">
-                                ${hasLine ? 'Garis Ditarik' : '⚠️ Perlu Ditarik Garis'}
+                                ${hasLine ? 'Garis Ditarik' : 'Perlu Ditarik Garis'}
                             </span>
                             <span style="font-size: 9px; color: #94A3B8;">#${draft.id}</span>
                         </div>
@@ -1178,117 +1238,126 @@
                         </button>
                     </div>
                 `);
-                layerDraftPoints.addLayer(draftMarker);
 
-                // Poligon Garis Koridor jika sudah ada
-                if (hasLine) {
-                    const corridorPoly = L.polygon(draft.draf_polygon_koordinat, {
-                        color: '#6366F1',
-                        weight: 2.5,
-                        dashArray: '6, 6',
-                        fillColor: '#818CF8',
-                        fillOpacity: 0.25
-                    });
-
-                    corridorPoly.bindTooltip(`Garis Koridor: ${draft.nama_lokasi}`, { sticky: true, className: 'corridor-label' });
-                    corridorPoly.on('click', () => draftMarker.openPopup());
-                    layerDraftCorridors.addLayer(corridorPoly);
-                    window.corridorLayersMap[draft.id] = corridorPoly;
-                }
+                const m = new maplibregl.Marker({ element: el })
+                    .setLngLat([parseFloat(draft.longitude), parseFloat(draft.latitude)])
+                    .setPopup(popup)
+                    .addTo(map);
+                draftMarkers.push({ marker: m, el });
+                window.draftMarkersMap[draft.id] = m;
             });
 
-            // Layer Checkboxes in Kepler Sidebar
-            document.getElementById('chkOfficialPoints').addEventListener('change', (e) => e.target.checked ? map.addLayer(layerOfficialPoints) : map.removeLayer(layerOfficialPoints));
-            document.getElementById('chkDraftPoints').addEventListener('change', (e) => e.target.checked ? map.addLayer(layerDraftPoints) : map.removeLayer(layerDraftPoints));
-            document.getElementById('chkDraftCorridors').addEventListener('change', (e) => e.target.checked ? map.addLayer(layerDraftCorridors) : map.removeLayer(layerDraftCorridors));
-            document.getElementById('chkBufferZones').addEventListener('change', (e) => e.target.checked ? map.addLayer(layerBufferZones) : map.removeLayer(layerBufferZones));
+            // LAYER VISIBILITY SYNC
+            function syncLayerVisibilities() {
+                const showOfficial  = document.getElementById('chkOfficialPoints').checked;
+                const showDrafts    = document.getElementById('chkDraftPoints').checked;
+                const showCorridors = document.getElementById('chkDraftCorridors').checked;
+                const showBuffers   = document.getElementById('chkBufferZones').checked;
 
-            // FILTER: FILTER BY STATUS GARIS & TIPOLOGI
-            const filterCorridorStatus = document.getElementById('filterCorridorStatus');
-            const filterTipologi       = document.getElementById('filterTipologi');
-            const filterStatusAlur     = document.getElementById('filterStatusAlur');
+                officialMarkers.forEach(o => o.el.style.display = showOfficial ? 'block' : 'none');
+                draftMarkers.forEach(d => d.el.style.display = showDrafts ? 'flex' : 'none');
 
-            function applyFilters() {
-                const corrFilter = filterCorridorStatus.value;
-                const cards = document.querySelectorAll('.draft-card');
-
-                cards.forEach(card => {
-                    const hasLine = card.getAttribute('data-has-line');
-                    let show = true;
-                    if (corrFilter === 'needs_line' && hasLine !== 'no') show = false;
-                    if (corrFilter === 'has_line' && hasLine !== 'yes') show = false;
-                    card.style.display = show ? 'block' : 'none';
-                });
+                if (map.getLayer('draft-corridors-3d')) {
+                    map.setLayoutProperty('draft-corridors-3d', 'visibility', showCorridors ? 'visible' : 'none');
+                    map.setLayoutProperty('draft-corridors-outline', 'visibility', showCorridors ? 'visible' : 'none');
+                }
+                if (map.getLayer('fasum-buffers-fill')) {
+                    map.setLayoutProperty('fasum-buffers-fill', 'visibility', showBuffers ? 'visible' : 'none');
+                    map.setLayoutProperty('fasum-buffers-outline', 'visibility', showBuffers ? 'visible' : 'none');
+                }
             }
 
-            filterCorridorStatus.addEventListener('change', applyFilters);
-
-            // TOMBOL ON / OFF SISTEM BAWAAN KEPLER (TOGGLE PANEL)
-            const keplerSidePanel     = document.getElementById('keplerSidePanel');
-            const btnToggleKeplerPanel = document.getElementById('btnToggleKeplerPanel');
-            const txtKeplerStatus      = document.getElementById('txtKeplerStatus');
-            let keplerPanelVisible     = true;
-
-            btnToggleKeplerPanel.addEventListener('click', function() {
-                keplerPanelVisible = !keplerPanelVisible;
-                if (keplerPanelVisible) {
-                    keplerSidePanel.classList.remove('collapsed');
-                    txtKeplerStatus.innerText = "ON";
-                    txtKeplerStatus.style.color = "#34D399";
-                } else {
-                    keplerSidePanel.classList.add('collapsed');
-                    txtKeplerStatus.innerText = "OFF";
-                    txtKeplerStatus.style.color = "#F87171";
-                }
+            ['chkOfficialPoints', 'chkDraftPoints', 'chkDraftCorridors', 'chkBufferZones'].forEach(id => {
+                document.getElementById(id).addEventListener('change', syncLayerVisibilities);
             });
 
-            // Kepler Tabs (Layers, Filters, Base map, Interact)
-            const tabBtns = document.querySelectorAll('.kepler-tab-btn');
-            tabBtns.forEach(function(btn) {
+            // SWITCH 3D <-> 2D
+            const btnToggle3D = document.getElementById('btnToggle3D');
+            const txt3dMode   = document.getElementById('txt3dMode');
+
+            function setCamera3D(enable3D) {
+                is3DMode = enable3D;
+                txt3dMode.innerText = is3DMode ? '3D' : '2D';
+                map.easeTo({
+                    pitch: is3DMode ? 52 : 0,
+                    bearing: is3DMode ? -15 : 0,
+                    duration: 700
+                });
+                if (map.getLayer('draft-corridors-3d')) {
+                    map.setPaintProperty('draft-corridors-3d', 'fill-extrusion-height', is3DMode ? 4.5 : 0.2);
+                }
+            }
+            btnToggle3D.addEventListener('click', () => setCamera3D(!is3DMode));
+
+            // SWITCH BASEMAP STYLES
+            const styleBtns = {
+                liberty: document.getElementById('btnStyleLiberty'),
+                satellite: document.getElementById('btnStyleSatellite'),
+                bright: document.getElementById('btnStyleBright'),
+                osm: document.getElementById('btnStyleOsm')
+            };
+
+            function switchStyle(key) {
+                map.setStyle(STYLES[key]);
+                Object.keys(styleBtns).forEach(k => {
+                    const b = styleBtns[k];
+                    b.style.background = k === key ? '#2563EB' : 'rgba(255,255,255,0.06)';
+                    b.style.borderColor = k === key ? '#3B82F6' : 'rgba(255,255,255,0.2)';
+                    b.style.color = k === key ? '#ffffff' : '#CBD5E1';
+                });
+            }
+            styleBtns.liberty.addEventListener('click', () => switchStyle('liberty'));
+            styleBtns.satellite.addEventListener('click', () => switchStyle('satellite'));
+            styleBtns.bright.addEventListener('click', () => switchStyle('bright'));
+            styleBtns.osm.addEventListener('click', () => switchStyle('osm'));
+
+            // PANEL KONTROL ON / OFF
+            const controlSidePanel = document.getElementById('controlSidePanel');
+            const btnToggleControlPanel = document.getElementById('btnToggleControlPanel');
+            const txtPanelStatus = document.getElementById('txtPanelStatus');
+            let panelVisible = true;
+
+            btnToggleControlPanel.addEventListener('click', function() {
+                panelVisible = !panelVisible;
+                controlSidePanel.classList.toggle('collapsed', !panelVisible);
+                txtPanelStatus.innerText = panelVisible ? 'ON' : 'OFF';
+                txtPanelStatus.style.color = panelVisible ? '#34D399' : '#F87171';
+            });
+
+            // Sidebar Tabs
+            const tabBtns = document.querySelectorAll('.panel-tab-btn');
+            tabBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
                     tabBtns.forEach(b => b.classList.remove('active'));
-                    document.querySelectorAll('.kepler-tab-content').forEach(c => c.classList.remove('active'));
+                    document.querySelectorAll('.panel-tab-content').forEach(c => c.classList.remove('active'));
                     btn.classList.add('active');
-                    const target = btn.getAttribute('data-tab');
-                    const content = document.getElementById(target);
+                    const content = document.getElementById(btn.getAttribute('data-tab'));
                     if (content) content.classList.add('active');
                 });
             });
 
-            // FITUR DRAWING: ADMIN TARIK GARIS SECARA MANUAL
-            let isDrawing = false;
-            let drawPoints = [];
-            let drawPolyline = null;
-            let drawMarkers = [];
-            let currentTargetDraftId = null;
-            let currentTargetDraftName = null;
-
-            const drawingHud = document.getElementById('drawingHud');
-            const lblDrawingTarget = document.getElementById('lblDrawingTarget');
-            const btnStartDraw = document.getElementById('btnStartDraw');
-            const btnFinishDraw = document.getElementById('btnFinishDraw');
-            const btnCancelDraw = document.getElementById('btnCancelDraw');
-            const txtDrawLength = document.getElementById('txtDrawLength');
-
-            // 1. Tarik Garis Bebas (Tanpa Target Spesifik)
-            btnStartDraw.addEventListener('click', function() {
-                startDrawingMode(null, null);
+            // FILTER DRAF
+            document.getElementById('filterCorridorStatus').addEventListener('change', function(e) {
+                const val = e.target.value;
+                document.querySelectorAll('.draft-card').forEach(card => {
+                    const hasLine = card.getAttribute('data-has-line');
+                    let show = true;
+                    if (val === 'needs_line' && hasLine !== 'no') show = false;
+                    if (val === 'has_line' && hasLine !== 'yes') show = false;
+                    card.style.display = show ? 'block' : 'none';
+                });
             });
 
-            // 2. Tarik Garis Terfokus untuk Draf Tertentu
-            window.startDrawingForDraft = function(id, name, lat, lng) {
-                window.closeDrawer();
-                map.flyTo([lat, lng], 18, { duration: 1.0 });
+            // DRAWING TOOL (TARIK GARIS MANUAL DI MAPLIBRE)
+            const drawingHud       = document.getElementById('drawingHud');
+            const lblDrawingTarget = document.getElementById('lblDrawingTarget');
+            const txtDrawLength    = document.getElementById('txtDrawLength');
 
-                // Hapus poligon lama di peta sementara jika sedang digambar ulang
-                if (window.corridorLayersMap[id]) {
-                    map.removeLayer(window.corridorLayersMap[id]);
-                }
-
-                setTimeout(() => {
-                    startDrawingMode(id, name);
-                }, 1050);
-            };
+            function updateDrawingLayer() {
+                const src = map.getSource('active-drawing');
+                if (src) src.setData(getDrawingGeoJson());
+                txtDrawLength.innerText = `${drawPoints.length} Sudut`;
+            }
 
             function startDrawingMode(draftId, draftName) {
                 isDrawing = true;
@@ -1296,71 +1365,51 @@
                 currentTargetDraftId = draftId;
                 currentTargetDraftName = draftName;
 
-                if (draftId && draftName) {
-                    lblDrawingTarget.innerText = `Menarik Garis untuk: "${draftName}"`;
-                } else {
-                    lblDrawingTarget.innerText = `Mode Tarik Garis Bebas:`;
-                }
+                // Otomatis ratakan kamera ke 2D agar penarikan garis presisi
+                if (is3DMode) setCamera3D(false);
 
+                lblDrawingTarget.innerText = draftName ? `Menarik Garis untuk: "${draftName}"` : 'Mode Tarik Garis Bebas:';
                 drawingHud.classList.add('active');
-                map.getContainer().style.cursor = 'crosshair';
-                txtDrawLength.innerText = '0 Titik';
+                map.getCanvas().style.cursor = 'crosshair';
+                updateDrawingLayer();
             }
 
             function cancelDrawingMode() {
                 isDrawing = false;
-                drawingHud.classList.remove('active');
-                map.getContainer().style.cursor = '';
-                if (drawPolyline) map.removeLayer(drawPolyline);
-                drawMarkers.forEach(m => map.removeLayer(m));
                 drawPoints = [];
-                drawMarkers = [];
-                drawPolyline = null;
                 currentTargetDraftId = null;
                 currentTargetDraftName = null;
+                drawingHud.classList.remove('active');
+                map.getCanvas().style.cursor = '';
+                updateDrawingLayer();
             }
 
-            btnCancelDraw.addEventListener('click', cancelDrawingMode);
+            document.getElementById('btnStartDraw').addEventListener('click', () => startDrawingMode(null, null));
+            document.getElementById('btnCancelDraw').addEventListener('click', cancelDrawingMode);
+            document.getElementById('btnUndoDraw').addEventListener('click', () => {
+                if (drawPoints.length > 0) {
+                    drawPoints.pop();
+                    updateDrawingLayer();
+                }
+            });
+
+            window.startDrawingForDraft = function(id, name, lat, lng) {
+                window.closeDrawer();
+                map.flyTo({ center: [lng, lat], zoom: 18, pitch: 0, bearing: 0, duration: 1000 });
+                is3DMode = false;
+                txt3dMode.innerText = '2D';
+                setTimeout(() => startDrawingMode(id, name), 1050);
+            };
 
             map.on('click', function(e) {
                 if (!isDrawing) return;
-
-                const lat = e.latlng.lat;
-                const lng = e.latlng.lng;
-                drawPoints.push([lat, lng]);
-
-                const marker = L.circleMarker([lat, lng], {
-                    radius: 5,
-                    color: '#6366F1',
-                    fillColor: '#818CF8',
-                    fillOpacity: 1
-                }).addTo(map);
-                drawMarkers.push(marker);
-
-                if (drawPoints.length >= 2) {
-                    if (drawPolyline) map.removeLayer(drawPolyline);
-                    drawPolyline = L.polyline(drawPoints, {
-                        color: '#818CF8',
-                        weight: 3,
-                        dashArray: '6, 6'
-                    }).addTo(map);
-                }
-
-                txtDrawLength.innerText = `${drawPoints.length} Sudut`;
+                drawPoints.push([e.lngLat.lat, e.lngLat.lng]);
+                updateDrawingLayer();
             });
 
-            map.on('dblclick', function(e) {
-                if (isDrawing && drawPoints.length >= 3) {
-                    L.DomEvent.stop(e);
-                    finishDrawing();
-                }
-            });
-
-            btnFinishDraw.addEventListener('click', finishDrawing);
-
-            function finishDrawing() {
+            document.getElementById('btnFinishDraw').addEventListener('click', function() {
                 if (drawPoints.length < 3) {
-                    alert('Silakan klik minimal 3 titik sudut pada peta untuk membentuk koridor pemetaan lahan parkir!');
+                    alert('Silakan klik minimal 3 titik sudut pada peta untuk membentuk koridor lahan parkir!');
                     return;
                 }
 
@@ -1382,7 +1431,6 @@
                 document.getElementById('lblDrawCount').innerText = `${drawPoints.length} Sudut`;
                 document.getElementById('lblDrawArea').innerText = `±${areaM2} m²`;
 
-                // Jika sudah ada target draft, simpan langsung atau konfirmasi
                 if (currentTargetDraftId) {
                     document.getElementById('txtModalSaveTitle').innerText = 'Simpan Garis untuk Draf #' + currentTargetDraftId;
                     document.getElementById('boxTargetDraftAlert').style.display = 'block';
@@ -1395,7 +1443,7 @@
                 }
 
                 document.getElementById('modalSaveDrawOverlay').classList.add('active');
-            }
+            });
 
             document.getElementById('btnCloseModalDraw').addEventListener('click', () => document.getElementById('modalSaveDrawOverlay').classList.remove('active'));
             document.getElementById('btnCancelModalDraw').addEventListener('click', () => document.getElementById('modalSaveDrawOverlay').classList.remove('active'));
@@ -1417,97 +1465,69 @@
                 })
                 .then(r => r.json())
                 .then(res => {
-                    if (res.success) {
-                        alert(res.message);
-                        window.location.reload();
-                    } else {
-                        alert('Gagal: ' + res.message);
-                    }
+                    if (res.success) { alert(res.message); window.location.reload(); }
+                    else { alert('Gagal: ' + res.message); }
                 })
                 .catch(err => alert('Terjadi kesalahan koneksi server: ' + err.message));
             });
 
-            // HAPUS GARIS KORIDOR (KEMBALI KE STATUS BELUM DITARIK GARIS)
+            // HAPUS GARIS KORIDOR
             window.deleteCorridor = function(id, name) {
-                if (!confirm(`Hapus garis koridor untuk "${name}"? Titik akan kembali berstatus 'Belum Ditarik Garis'.`)) {
-                    return;
-                }
+                if (!confirm(`Hapus garis koridor untuk "${name}"? Titik akan kembali berstatus 'Belum Ditarik Garis'.`)) return;
 
-                fetch(`/map-kepler/${id}/delete-corridor`, {
+                fetch(`/pemetaan-awal/${id}/delete-corridor`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }
                 })
                 .then(r => r.json())
                 .then(res => {
-                    if (res.success) {
-                        alert(res.message);
-                        window.location.reload();
-                    } else {
-                        alert('Gagal: ' + res.message);
-                    }
+                    if (res.success) { alert(res.message); window.location.reload(); }
+                    else { alert('Gagal: ' + res.message); }
                 })
                 .catch(err => alert('Error: ' + err.message));
             };
 
-            // UPLOAD REKAP EXCEL / CSV (BULK INGESTION BANYAK LOKASI)
-            const modalBulkOverlay    = document.getElementById('modalBulkOverlay');
-            const btnOpenModalBulk    = document.getElementById('btnOpenModalBulk');
-            const btnCloseModalBulk   = document.getElementById('btnCloseModalBulk');
-            const btnCancelModalBulk  = document.getElementById('btnCancelModalBulk');
-            const fileExcelInput      = document.getElementById('fileExcelInput');
-            const dropzoneExcel       = document.getElementById('dropzoneExcel');
-            const boxPreviewTable     = document.getElementById('boxPreviewTable');
-            const previewTableBody    = document.getElementById('previewTableBody');
-            const txtCountDetected    = document.getElementById('txtCountDetected');
-            const btnSubmitBulk       = document.getElementById('btnSubmitBulk');
-            let parsedExcelRows       = [];
+            // UPLOAD REKAP EXCEL / CSV (BULK INGESTION)
+            const modalBulkOverlay   = document.getElementById('modalBulkOverlay');
+            const fileExcelInput     = document.getElementById('fileExcelInput');
+            const dropzoneExcel      = document.getElementById('dropzoneExcel');
+            const boxPreviewTable    = document.getElementById('boxPreviewTable');
+            const previewTableBody   = document.getElementById('previewTableBody');
+            const txtCountDetected   = document.getElementById('txtCountDetected');
+            const btnSubmitBulk      = document.getElementById('btnSubmitBulk');
+            let parsedExcelRows      = [];
 
-            btnOpenModalBulk.addEventListener('click', () => modalBulkOverlay.classList.add('active'));
-            function closeBulkModal() { modalBulkOverlay.classList.remove('active'); }
-            btnCloseModalBulk.addEventListener('click', closeBulkModal);
-            btnCancelModalBulk.addEventListener('click', closeBulkModal);
+            document.getElementById('btnOpenModalBulk').addEventListener('click', () => modalBulkOverlay.classList.add('active'));
+            const closeBulkModal = () => modalBulkOverlay.classList.remove('active');
+            document.getElementById('btnCloseModalBulk').addEventListener('click', closeBulkModal);
+            document.getElementById('btnCancelModalBulk').addEventListener('click', closeBulkModal);
 
             dropzoneExcel.addEventListener('dragover', (e) => { e.preventDefault(); dropzoneExcel.classList.add('dragover'); });
             dropzoneExcel.addEventListener('dragleave', () => dropzoneExcel.classList.remove('dragover'));
-            dropzoneExcel.addEventListener('drop', function(e) {
-                e.preventDefault();
-                dropzoneExcel.classList.remove('dragover');
-                if (e.dataTransfer.files.length) handleExcelFile(e.dataTransfer.files[0]);
-            });
-            fileExcelInput.addEventListener('change', function(e) {
-                if (e.target.files.length) handleExcelFile(e.target.files[0]);
-            });
+            dropzoneExcel.addEventListener('drop', (e) => { e.preventDefault(); dropzoneExcel.classList.remove('dragover'); if (e.dataTransfer.files.length) handleExcelFile(e.dataTransfer.files[0]); });
+            fileExcelInput.addEventListener('change', (e) => { if (e.target.files.length) handleExcelFile(e.target.files[0]); });
 
             function handleExcelFile(file) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const sheetName = workbook.SheetNames[0];
-                    const sheet = workbook.Sheets[sheetName];
-                    const json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-                    processRawExcelRows(json);
+                    const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    processRawExcelRows(XLSX.utils.sheet_to_json(sheet, { header: 1 }));
                 };
                 reader.readAsArrayBuffer(file);
             }
 
             function processRawExcelRows(rows) {
-                if (!rows || rows.length < 2) {
-                    alert('File Excel/CSV tidak memiliki baris data.');
-                    return;
-                }
-
+                if (!rows || rows.length < 2) { alert('File Excel/CSV tidak memiliki baris data.'); return; }
                 const header = rows[0].map(h => String(h || '').toLowerCase().trim());
                 let idxNama = -1, idxAlamat = -1, idxLat = -1, idxLng = -1, idxKategori = -1;
-
                 header.forEach((h, i) => {
-                    if (h.includes('nama') || h.includes('lokasi') || h.includes('titik') || h.includes('landmark')) idxNama = i;
+                    if (h.includes('nama') || h.includes('lokasi') || h.includes('titik')) idxNama = i;
                     else if (h.includes('alamat') || h.includes('jalan')) idxAlamat = i;
-                    else if (h.includes('lat') || h.includes('latitude') || h.includes('garis lintang')) idxLat = i;
-                    else if (h.includes('lng') || h.includes('lon') || h.includes('longitude') || h.includes('garis bujur')) idxLng = i;
+                    else if (h.includes('lat')) idxLat = i;
+                    else if (h.includes('lng') || h.includes('lon')) idxLng = i;
                     else if (h.includes('kategori') || h.includes('tipe') || h.includes('jenis')) idxKategori = i;
                 });
-
                 if (idxLat === -1 || idxLng === -1) {
                     for (let c = 0; c < rows[1].length; c++) {
                         const val = parseFloat(rows[1][c]);
@@ -1524,31 +1544,24 @@
                 for (let r = 1; r < rows.length; r++) {
                     const row = rows[r];
                     if (!row || !row[idxNama]) continue;
-
-                    const nama = String(row[idxNama] || '').trim();
-                    const alamat = idxAlamat !== -1 && row[idxAlamat] ? String(row[idxAlamat]).trim() : nama;
                     const lat = parseFloat(row[idxLat]);
                     const lng = parseFloat(row[idxLng]);
-                    const kat = idxKategori !== -1 && row[idxKategori] ? String(row[idxKategori]).trim() : 'tepi_jalan';
-
                     if (!isNaN(lat) && !isNaN(lng)) {
                         parsedExcelRows.push({
-                            nama_lokasi: nama,
-                            alamat: alamat,
+                            nama_lokasi: String(row[idxNama]).trim(),
+                            alamat: idxAlamat !== -1 && row[idxAlamat] ? String(row[idxAlamat]).trim() : String(row[idxNama]).trim(),
                             latitude: lat,
                             longitude: lng,
-                            kategori: kat
+                            kategori: idxKategori !== -1 && row[idxKategori] ? String(row[idxKategori]).trim() : 'tepi_jalan'
                         });
                     }
                 }
-
                 renderPreviewTable(parsedExcelRows);
             }
 
             function renderPreviewTable(items) {
                 previewTableBody.innerHTML = '';
                 txtCountDetected.innerText = items.length;
-
                 if (items.length === 0) {
                     alert('Tidak ada baris koordinat valid yang dapat dibaca.');
                     btnSubmitBulk.setAttribute('disabled', 'disabled');
@@ -1556,7 +1569,6 @@
                     boxPreviewTable.style.display = 'none';
                     return;
                 }
-
                 items.slice(0, 15).forEach(item => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
@@ -1567,92 +1579,70 @@
                     `;
                     previewTableBody.appendChild(tr);
                 });
-
                 boxPreviewTable.style.display = 'block';
                 btnSubmitBulk.removeAttribute('disabled');
                 btnSubmitBulk.style.opacity = '1';
             }
 
-            // 5 Contoh Data Rekap Laporan
             document.getElementById('btnLoadSampleData').addEventListener('click', function() {
-                const sampleRows = [
+                processRawExcelRows([
                     ['nama_lokasi', 'alamat', 'latitude', 'longitude', 'kategori'],
                     ['Aduan CRM #1101: Bahu Jalan Tikungan Otista Raya', 'Jl. Otto Iskandardinata No. 55', -6.223400, 106.871200, 'tepi_jalan'],
                     ['Pelataran Indomaret Fresh Raden Inten', 'Jl. Radin Inten II No. 18, Duren Sawit', -6.229500, 106.908200, 'pelataran_usaha'],
                     ['Bahu Jalan Depan RS Premier Jatinegara', 'Jl. Jatinegara Timur No. 85', -6.216312, 106.870421, 'tepi_jalan'],
                     ['Parkir Liar Sekitar Pintu Stasiun Cakung', 'Jl. Stasiun Cakung, Pulogebang', -6.219800, 106.953400, 'tepi_jalan'],
                     ['Pelataran Ruko Sentra Bisnis Pulogadung', 'Jl. Raya Bekasi KM 21', -6.192300, 106.912500, 'pelataran_usaha']
-                ];
-                processRawExcelRows(sampleRows);
+                ]);
             });
 
-            // Submit Bulk Excel ke Backend
             btnSubmitBulk.addEventListener('click', function() {
                 if (parsedExcelRows.length === 0) return;
-
                 btnSubmitBulk.innerText = 'Mengimpor ' + parsedExcelRows.length + ' Lokasi...';
                 btnSubmitBulk.setAttribute('disabled', 'disabled');
-
-                const payload = {
-                    _token: csrfToken,
-                    rows: parsedExcelRows,
-                    staf_id: document.getElementById('bulkStafSelect').value,
-                    instruksi_verifikasi: document.getElementById('bulkInstruksiInput').value
-                };
 
                 fetch('{{ route("map.kepler.import-batch") }}', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        _token: csrfToken,
+                        rows: parsedExcelRows,
+                        staf_id: document.getElementById('bulkStafSelect').value,
+                        instruksi_verifikasi: document.getElementById('bulkInstruksiInput').value
+                    })
                 })
                 .then(r => r.json())
                 .then(res => {
-                    if (res.success) {
-                        alert(res.message);
-                        window.location.reload();
-                    } else {
-                        alert('Gagal: ' + res.message);
-                        btnSubmitBulk.innerText = 'Import Semua Lokasi ke Sistem';
-                        btnSubmitBulk.removeAttribute('disabled');
-                    }
+                    if (res.success) { alert(res.message); window.location.reload(); }
+                    else { alert('Gagal: ' + res.message); btnSubmitBulk.innerText = 'Import Semua Lokasi ke Sistem'; btnSubmitBulk.removeAttribute('disabled'); }
                 })
-                .catch(err => {
-                    alert('Terjadi kesalahan import: ' + err.message);
-                    btnSubmitBulk.innerText = 'Import Semua Lokasi ke Sistem';
-                    btnSubmitBulk.removeAttribute('disabled');
-                });
+                .catch(err => { alert('Error: ' + err.message); btnSubmitBulk.innerText = 'Import Semua Lokasi ke Sistem'; btnSubmitBulk.removeAttribute('disabled'); });
             });
 
-            // Right Toolbar Actions
-            document.getElementById('btnCenterJaktim').addEventListener('click', () => map.flyTo([-6.2250, 106.8850], 13));
-            
-            // Drawer Logic
-            const btnOpenDrawer  = document.getElementById('btnOpenDrawer');
-            const btnCloseDrawer = document.getElementById('btnCloseDrawer');
-            const drawerOverlay  = document.getElementById('drawerOverlay');
+            // Right Toolbar & Drawer
+            document.getElementById('btnCenterJaktim').addEventListener('click', () => {
+                map.flyTo({ center: [106.8850, -6.2250], zoom: 14.2, pitch: is3DMode ? 52 : 0, bearing: is3DMode ? -15 : 0 });
+            });
 
+            const drawerOverlay = document.getElementById('drawerOverlay');
             window.openDrawer = () => drawerOverlay.classList.add('active');
             window.closeDrawer = () => drawerOverlay.classList.remove('active');
-
-            btnOpenDrawer.addEventListener('click', window.openDrawer);
-            btnCloseDrawer.addEventListener('click', window.closeDrawer);
+            document.getElementById('btnOpenDrawer').addEventListener('click', window.openDrawer);
+            document.getElementById('btnCloseDrawer').addEventListener('click', window.closeDrawer);
             drawerOverlay.addEventListener('click', (e) => { if (e.target === drawerOverlay) window.closeDrawer(); });
 
             document.getElementById('inputSearchDraft').addEventListener('input', function(e) {
                 const q = e.target.value.toLowerCase().trim();
                 document.querySelectorAll('.draft-card').forEach(card => {
-                    const txt = card.getAttribute('data-search') || '';
-                    card.style.display = txt.includes(q) ? 'block' : 'none';
+                    card.style.display = (card.getAttribute('data-search') || '').includes(q) ? 'block' : 'none';
                 });
             });
 
-            // Global Helpers
             window.focusOnDraft = function(id, lat, lng) {
-                map.flyTo([lat, lng], 18, { duration: 1.2 });
                 window.closeDrawer();
+                map.flyTo({ center: [lng, lat], zoom: 17.5, pitch: is3DMode ? 55 : 0, duration: 1200 });
                 setTimeout(() => {
-                    if (window.draftMarkersMap[id]) window.draftMarkersMap[id].openPopup();
-                }, 1300);
+                    if (window.draftMarkersMap[id]) window.draftMarkersMap[id].togglePopup();
+                }, 1250);
             };
 
             window.toggleAssignForm = function(id) {

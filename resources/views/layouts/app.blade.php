@@ -168,7 +168,7 @@
                                     </svg>
                                     <span x-show="!sidebarMinimized" class="truncate">Pemetaan Awal</span>
                                 </div>
-                                <span x-show="!sidebarMinimized" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase {{ request()->routeIs('map.kepler') ? 'bg-white/20 text-white' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/30' }}">Draf</span>
+                                <span x-show="!sidebarMinimized" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase {{ request()->routeIs('map.kepler') ? 'bg-white/20 text-white' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/30' }}">3D</span>
                             </a>
                             @endif
                         </div>
